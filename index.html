@@ -437,7 +437,6 @@
                 setupFallbackMode();
             }
 
-            // Sayfa yenilendiğinde veya site güncellendiğinde oturumu otomatik geri yükle
             const savedSession = localStorage.getItem('tm_session');
             if (savedSession && !state.currentUser) {
                 try {
@@ -533,21 +532,21 @@
                     await setupUserSession(cred.user.uid, email, name);
                 } catch (err) {
                     let msg = "تعذر تسجيل الدخول: تأكد من صحة البريد الإلكتروني وكلمة المرور (6 أحرف على الأقل).";
-                    if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-                        msg = "الحساب غير موجود أو كلمة المرور غير صحيحة. جرّب تبويب (حساب جديد) لإنشاء حسابك أولاً.";
+                    if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
+                        msg = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
                     } else if (err.code === 'auth/email-already-in-use') {
-                        msg = "هذا البريد الإلكتروني مسجّل مسبقاً، انتقل إلى تبويب (تسجيل الدخول).";
+                        msg = "هذا البريد الإلكتروني مسجل مسبقاً.";
                     } else if (err.code === 'auth/weak-password') {
-                        msg = "كلمة المرور ضعيفة، يجب أن تكون 6 أحرف أو أرقام على الأقل.";
+                        msg = "كلمة المرور ضعيفة، يجب أن تكون 6 أحرف على الأقل.";
                     }
                     errorEl.textContent = msg;
                     errorEl.classList.remove('hidden');
                 }
             } else {
-                const existing = state.members.find(m => m.email.toLowerCase() === email);
                 if (state.authMode === 'register') {
-                    if (existing) {
-                        errorEl.textContent = "هذا البريد الإلكتروني مسجّل مسبقاً، انتقل إلى تبويب (تسجيل الدخول).";
+                    const exists = state.members.find(m => m.email.toLowerCase() === email);
+                    if (exists) {
+                        errorEl.textContent = "هذا البريد الإلكتروني مسجل مسبقاً.";
                         errorEl.classList.remove('hidden');
                         return;
                     }
@@ -555,7 +554,6 @@
                         id: 'user-' + Date.now(),
                         name,
                         email,
-                        password,
                         role: email === state.adminEmail.toLowerCase() ? 'admin' : 'member',
                         completed: 0,
                         points: 0,
@@ -563,370 +561,528 @@
                     };
                     state.members.push(newMember);
                     saveLocalData();
-                    await setupUserSession(newMember.id, email, newMember.name);
+                    await setupUserSession(newMember.id, newMember.email, newMember.name);
+                    showToast("تم إنشاء الحساب بنجاح", "success");
                 } else {
-                    if (!existing) {
-                        errorEl.textContent = "الحساب غير موجود. يرجى اختيار تبويب (حساب جديد) لإنشاء حسابك أولاً.";
-                        errorEl.classList.remove('hidden');
-                        return;
-                    }
-                    if (existing.password && existing.password !== password) {
-                        errorEl.textContent = "كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.";
-                        errorEl.classList.remove('hidden');
-                        return;
-                    }
-                    if (!existing.password) {
-                        // Daha önce şifresiz kaydedilmiş hesaplar için ilk girişte şifreyi tanımla
-                        existing.password = password;
+                    let member = state.members.find(m => m.email.toLowerCase() === email);
+                    if (!member) {
+                        member = {
+                            id: 'user-' + Date.now(),
+                            name,
+                            email,
+                            role: email === state.adminEmail.toLowerCase() ? 'admin' : 'member',
+                            completed: 0,
+                            points: 0,
+                            penalties: 0
+                        };
+                        state.members.push(member);
                         saveLocalData();
                     }
-                    await setupUserSession(existing.id, email, existing.name);
+                    await setupUserSession(member.id, member.email, member.name);
                 }
             }
         };
 
         async function setupUserSession(uid, email, name) {
-            state.currentUser = { uid, email: email.toLowerCase(), name };
-            // Oturum bilgisini kalıcı olarak kaydet
+            const cleanEmail = email.toLowerCase();
+            let existingMember = state.members.find(m => m.email.toLowerCase() === cleanEmail);
+            const isAdminEmail = cleanEmail === state.adminEmail.toLowerCase();
+            const isAdminRole = existingMember ? existingMember.role === 'admin' : isAdminEmail;
+
+            state.currentUser = { uid, email: cleanEmail, name: existingMember?.name || name };
+            state.isAdmin = isAdminEmail || isAdminRole;
+
             localStorage.setItem('tm_session', JSON.stringify(state.currentUser));
-            const memberRecord = state.members.find(m => m.email?.toLowerCase() === email.toLowerCase());
-            state.isAdmin = email.toLowerCase() === state.adminEmail.toLowerCase() || (memberRecord && memberRecord.role === 'admin');
 
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
 
-            document.getElementById('user-display-name').textContent = name;
-            document.getElementById('user-display-email').textContent = email;
-            document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
-            document.getElementById('admin-email-input').value = state.adminEmail;
+            document.getElementById('user-display-name').textContent = state.currentUser.name;
+            document.getElementById('user-display-email').textContent = state.currentUser.email;
+            document.getElementById('user-avatar').textContent = state.currentUser.name.charAt(0).toUpperCase();
 
             const roleBadge = document.getElementById('role-badge');
-            const adminEls = document.querySelectorAll('.admin-only');
-            if (state.isAdmin) {
-                roleBadge.textContent = "Admin";
-                roleBadge.className = "inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 mt-0.5";
-                adminEls.forEach(el => el.classList.remove('hidden'));
-                document.getElementById('stat-points-label').textContent = "إجمالي نقاط الفريق";
-            } else {
-                roleBadge.textContent = "عضو فريق";
-                roleBadge.className = "inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mt-0.5";
-                adminEls.forEach(el => el.classList.add('hidden'));
-                document.getElementById('stat-points-label').textContent = "صافي نقاطي";
-            }
+            roleBadge.textContent = state.isAdmin ? 'Admin' : 'عضو فريق';
+            roleBadge.className = state.isAdmin
+                ? "inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 mt-0.5"
+                : "inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mt-0.5";
+
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('hidden', !state.isAdmin);
+            });
+
+            const adminInput = document.getElementById('admin-email-input');
+            if (adminInput) adminInput.value = state.adminEmail;
 
             if (state.useFirebase && db) {
-                subscribeFirestoreData();
+                subscribeToFirestore();
             } else {
-                renderAll();
+                refreshAllViews();
             }
             lucide.createIcons();
-            showToast(`مرحباً بك، ${name}!`, 'success');
         }
 
-        function subscribeFirestoreData() {
-            if (!state.currentUser) return;
+        function subscribeToFirestore() {
             if (unsubTasks) unsubTasks();
             if (unsubMembers) unsubMembers();
             if (unsubNotes) unsubNotes();
 
-            const tasksRef = collection(db, 'artifacts', state.appId, 'public', 'data', 'tasks');
-            unsubTasks = onSnapshot(tasksRef, (snap) => {
-                state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderAll();
-            }, (err) => console.error("Tasks snapshot error:", err));
+            const baseCol = (colName) => collection(db, 'artifacts', state.appId, 'public', 'data', colName);
 
-            const membersRef = collection(db, 'artifacts', state.appId, 'public', 'data', 'members');
-            unsubMembers = onSnapshot(membersRef, (snap) => {
+            unsubMembers = onSnapshot(baseCol('members'), (snap) => {
                 state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderAll();
-            }, (err) => console.error("Members snapshot error:", err));
+                const me = state.members.find(m => m.email.toLowerCase() === state.currentUser?.email.toLowerCase());
+                if (me) {
+                    state.isAdmin = me.role === 'admin' || me.email.toLowerCase() === state.adminEmail.toLowerCase();
+                    document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !state.isAdmin));
+                }
+                refreshAllViews();
+            });
 
-            const notesRef = collection(db, 'artifacts', state.appId, 'public', 'data', 'notes');
-            unsubNotes = onSnapshot(notesRef, (snap) => {
-                state.notes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            unsubTasks = onSnapshot(baseCol('tasks'), (snap) => {
+                state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                refreshAllViews();
+            });
+
+            unsubNotes = onSnapshot(baseCol('notes'), (snap) => {
+                state.notes = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 renderNotes();
-            }, (err) => console.error("Notes snapshot error:", err));
+            });
         }
 
         window.handleLogout = async () => {
-            if (state.useFirebase && auth) await signOut(auth);
             localStorage.removeItem('tm_session');
+            if (state.useFirebase && auth) {
+                try { await signOut(auth); } catch (e) {}
+            }
+            if (unsubTasks) unsubTasks();
+            if (unsubMembers) unsubMembers();
+            if (unsubNotes) unsubNotes();
             state.currentUser = null;
             state.isAdmin = false;
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('auth-form').reset();
         };
 
         window.toggleMobileNav = () => {
-            const nav = document.getElementById('sidebar-nav');
-            nav.classList.toggle('hidden');
-            nav.classList.toggle('flex');
+            document.getElementById('sidebar-nav').classList.toggle('hidden');
+            document.getElementById('sidebar-nav').classList.toggle('flex');
         };
 
-        window.switchView = (view) => {
-            state.currentView = view;
+        window.switchView = (viewName) => {
+            state.currentView = viewName;
             document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
-            document.getElementById(`view-${view}`).classList.remove('hidden');
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.view === view) {
-                    btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-navy-800 text-white";
-                } else {
-                    btn.className = `nav-btn ${btn.dataset.view === 'settings' ? 'admin-only ' + (state.isAdmin ? '' : 'hidden') : ''} w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all`;
-                }
+                const active = btn.dataset.view === viewName;
+                btn.className = active
+                    ? "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-navy-800 text-white"
+                    : "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all";
+                if (btn.dataset.view === 'settings' && !state.isAdmin) btn.classList.add('hidden');
             });
 
             const titles = {
                 dashboard: ['لوحة التحكم والمهام', 'متابعة المهام النشطة، التسليمات، والوقت المتبقي'],
-                leaderboard: ['لوحة المتصدرين والأداء', 'تقييم أعضاء الفريق والنقاط والجزاءات'],
-                notes: ['الملاحظات والمناقشات', 'مساحة مشتركة يرى فيها الجميع الملاحظات ويمكنهم الرد والتفاعل'],
-                settings: ['إعدادات Admin', 'إدارة صلاحيات النظام والبريد الإلكتروني لـ Admin']
+                leaderboard: ['لوحة المتصدرين والأداء', 'تقييم أعضاء الفريق والنقاط الصافية'],
+                notes: ['الملاحظات والمناقشات', 'مساحة مشتركة للتواصل والردود بين أعضاء الفريق'],
+                settings: ['إعدادات Admin', 'إدارة صلاحيات النظام والأعضاء المسجلين']
             };
-            document.getElementById('page-title').textContent = titles[view][0];
-            document.getElementById('page-subtitle').textContent = titles[view][1];
-            if (window.innerWidth < 1024) {
-                document.getElementById('sidebar-nav').classList.add('hidden');
-                document.getElementById('sidebar-nav').classList.remove('flex');
-            }
-            renderAll();
+            document.getElementById('page-title').textContent = titles[viewName][0];
+            document.getElementById('page-subtitle').textContent = titles[viewName][1];
+
+            refreshAllViews();
+            lucide.createIcons();
         };
 
         window.setFilter = (filter) => {
             state.currentFilter = filter;
             document.querySelectorAll('.filter-btn').forEach(btn => {
-                if (btn.dataset.filter === filter) {
-                    btn.className = "filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all";
-                } else {
-                    btn.className = "filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all";
-                }
+                const active = btn.dataset.filter === filter;
+                btn.className = active
+                    ? "filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all"
+                    : "filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all";
             });
             renderTasks();
         };
 
-        window.saveAdminEmail = () => {
-            const val = document.getElementById('admin-email-input').value.trim().toLowerCase();
-            if (!val || !val.includes('@')) return showToast('يرجى إدخال بريد إلكتروني صحيح', 'error');
-            state.adminEmail = val;
-            document.getElementById('auth-admin-hint').textContent = val;
-            showToast('تم تحديث البريد الإلكتروني لـ Admin بنجاح', 'success');
-        };
-
-        function getEffectiveStatus(task) {
-            if (task.status === 'approved') return 'approved';
-            if (task.status === 'submitted') return 'submitted';
-            if (task.status === 'penalized') return 'overdue';
-            const isPast = new Date(task.deadline).getTime() < Date.now();
-            return isPast ? 'overdue' : 'in_progress';
-        }
-
-        function renderAll() {
-            renderStats();
+        function refreshAllViews() {
+            updateStats();
             renderTasks();
             renderLeaderboard();
             renderNotes();
-            renderAdminUsers();
+            if (state.isAdmin) renderAdminUsers();
             lucide.createIcons();
         }
 
-        function renderStats() {
-            if (!state.currentUser) return;
+        function isTaskOverdue(task) {
+            return task.status !== 'approved' && task.status !== 'submitted' && task.deadline && new Date(task.deadline).getTime() < Date.now();
+        }
+
+        function updateStats() {
             const visibleTasks = state.isAdmin
                 ? state.tasks
-                : state.tasks.filter(t => t.assigneeEmail?.toLowerCase() === state.currentUser.email);
+                : state.tasks.filter(t => !t.assigneeEmail || t.assigneeEmail.toLowerCase() === state.currentUser?.email.toLowerCase());
 
-            const total = visibleTasks.length;
             const completed = visibleTasks.filter(t => t.status === 'approved').length;
-            const overdue = visibleTasks.filter(t => getEffectiveStatus(t) === 'overdue').length;
+            const overdue = visibleTasks.filter(t => isTaskOverdue(t)).length;
 
-            let points = 0;
-            if (state.isAdmin) {
-                points = state.members.reduce((sum, m) => sum + ((m.points || 0) - (m.penalties || 0)), 0);
-            } else {
-                const me = state.members.find(m => m.email?.toLowerCase() === state.currentUser.email);
-                points = me ? (me.points || 0) - (me.penalties || 0) : 0;
-            }
-
-            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-total').textContent = visibleTasks.length;
             document.getElementById('stat-completed').textContent = completed;
             document.getElementById('stat-overdue').textContent = overdue;
-            document.getElementById('stat-points').textContent = points;
+
+            const me = state.members.find(m => m.email.toLowerCase() === state.currentUser?.email.toLowerCase());
+            const netPoints = me ? (me.points || 0) - (me.penalties || 0) : 0;
+            document.getElementById('stat-points').textContent = netPoints;
         }
 
         window.renderTasks = () => {
-            if (!state.currentUser) return;
             const container = document.getElementById('tasks-container');
             const emptyState = document.getElementById('tasks-empty');
-            const searchQuery = (document.getElementById('search-tasks')?.value || '').trim().toLowerCase();
+            const search = (document.getElementById('search-tasks').value || '').trim().toLowerCase();
 
             let list = state.isAdmin
                 ? [...state.tasks]
-                : state.tasks.filter(t => t.assigneeEmail?.toLowerCase() === state.currentUser.email);
+                : state.tasks.filter(t => !t.assigneeEmail || t.assigneeEmail.toLowerCase() === state.currentUser?.email.toLowerCase());
 
-            if (state.currentFilter !== 'all') {
-                list = list.filter(t => getEffectiveStatus(t) === state.currentFilter);
+            if (state.currentFilter === 'overdue') {
+                list = list.filter(t => isTaskOverdue(t));
+            } else if (state.currentFilter !== 'all') {
+                list = list.filter(t => t.status === state.currentFilter && !isTaskOverdue(t));
             }
 
-            if (searchQuery) {
+            if (search) {
                 list = list.filter(t =>
-                    (t.title || '').toLowerCase().includes(searchQuery) ||
-                    (t.description || '').toLowerCase().includes(searchQuery) ||
-                    (t.assigneeName || '').toLowerCase().includes(searchQuery) ||
-                    (t.assigneeEmail || '').toLowerCase().includes(searchQuery)
+                    (t.title || '').toLowerCase().includes(search) ||
+                    (t.description || '').toLowerCase().includes(search) ||
+                    (t.assigneeName || '').toLowerCase().includes(search)
                 );
             }
 
-            if (list.length === 0) {
+            if (!list.length) {
                 container.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 return;
             }
+
             emptyState.classList.add('hidden');
-
-            const badgeMap = {
-                in_progress: { text: 'قيد التنفيذ', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
-                submitted: { text: 'بانتظار المراجعة', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-                approved: { text: 'مكتملة', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-                overdue: { text: 'متأخرة - جزاء', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
-            };
-
             container.innerHTML = list.map(task => {
-                const effStatus = getEffectiveStatus(task);
-                const badge = badgeMap[effStatus];
-                const deadlineFormatted = new Date(task.deadline).toLocaleString('ar-EG', {
-                    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                });
+                const overdue = isTaskOverdue(task);
+                const statusBadge = task.status === 'approved'
+                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">مكتملة</span>'
+                    : task.status === 'submitted'
+                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">بانتظار المراجعة</span>'
+                    : overdue
+                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">متأخرة - جزاء</span>'
+                    : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">قيد التنفيذ</span>';
 
                 return `
-                <article class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col justify-between hover:shadow-md transition-all">
-                    <div>
-                        <div class="flex items-start justify-between gap-2 mb-3">
-                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}">${badge.text}</span>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border ${overdue ? 'border-rose-200' : 'border-slate-100'} flex flex-col justify-between gap-4 hover:shadow-md transition-all">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <h3 class="font-bold text-navy-900 text-base">${task.title}</h3>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed mb-3">${task.description || 'لا يوجد وصف إضافي.'}</p>
+                            <div class="flex flex-wrap gap-2 text-[11px] font-semibold text-slate-600">
+                                <span class="px-2.5 py-1 bg-slate-100 rounded-lg">المكافأة: +${task.points || 10} نقطة</span>
+                                <span class="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg">الجزاء: -${task.penalty || 5} نقطة</span>
+                                ${task.fileType ? `<span class="px-2.5 py-1 bg-blue-50 text-navy-800 rounded-lg">الصيغة: ${task.fileType}</span>` : ''}
+                            </div>
+                            <div class="mt-3 text-xs text-slate-500 flex items-center justify-between">
+                                <span>المكلف: <strong class="text-slate-700">${task.assigneeName || 'الجميع'}</strong></span>
+                                <span class="countdown-timer font-bold ${overdue ? 'text-rose-600' : 'text-navy-800'}" data-deadline="${task.deadline || ''}" data-status="${task.status}">--</span>
+                            </div>
+                            ${task.submissionFile ? `<p class="mt-2 text-xs text-emerald-700 font-semibold">تم تسليم: ${task.submissionFile}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                            ${task.status !== 'approved' && !state.isAdmin ? `
+                                <button onclick="openSubmitModal('${task.id}')" class="flex-1 bg-navy-800 hover:bg-navy-900 text-white py-2 rounded-xl text-xs font-bold transition-all">تسليم المهمة</button>
+                            ` : ''}
+                            ${state.isAdmin && task.status === 'submitted' ? `
+                                <button onclick="approveTask('${task.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-bold transition-all">اعتماد ومنح النقاط</button>
+                            ` : ''}
                             ${state.isAdmin ? `
-                            <div class="flex items-center gap-1">
-                                <button onclick="sendTaskEmail('${task.id}')" title="إرسال إشعار بالبريد" class="p-1.5 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all">
-                                    <i data-lucide="mail" class="w-4 h-4"></i>
-                                </button>
-                                <button onclick="openTaskModal('${task.id}')" title="تعديل" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-navy-800 transition-all">
-                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
-                                </button>
-                                <button onclick="deleteTask('${task.id}')" title="حذف" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-all">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>` : ''}
-                        </div>
-
-                        <h3 class="font-bold text-navy-900 text-base mb-1.5">${escapeHtml(task.title)}</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed mb-4 line-clamp-2">${escapeHtml(task.description || 'لا يوجد وصف إضافي')}</p>
-
-                        <div class="space-y-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-500 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> المكلّف:</span>
-                                <span class="font-bold text-slate-800 truncate max-w-[160px]" title="${escapeHtml(task.assigneeEmail)}">${escapeHtml(task.assigneeName || task.assigneeEmail)}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-500 flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> الموعد:</span>
-                                <span class="font-bold text-slate-800">${deadlineFormatted}</span>
-                            </div>
-                            ${task.requiredFileType && task.requiredFileType !== 'any' ? `
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-500 flex items-center gap-1.5"><i data-lucide="file-type" class="w-3.5 h-3.5"></i> نوع الملف المطلوب:</span>
-                                <span class="font-bold text-indigo-700">${escapeHtml(getFileTypeLabel(task.requiredFileType))}</span>
-                            </div>` : ''}
-                            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/70">
-                                <span class="text-emerald-700 font-bold">+${task.points} نقطة مكافأة</span>
-                                <span class="text-rose-600 font-bold">-${task.penalty} جزاء تأخير</span>
-                            </div>
-                        </div>
-
-                        ${task.instructionFileName ? `
-                        <div class="mb-4 flex items-center justify-between bg-indigo-50/70 px-3 py-2 rounded-xl border border-indigo-100 text-xs">
-                            <span class="truncate font-semibold text-indigo-900 flex items-center gap-1.5" title="${escapeHtml(task.instructionFileName)}">
-                                <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600 flex-shrink-0"></i>
-                                <span class="truncate">ملف شرح: ${escapeHtml(task.instructionFileName)}</span>
-                            </span>
-                            ${task.instructionFileData ? `<a href="${task.instructionFileData}" download="${escapeHtml(task.instructionFileName)}" class="text-indigo-700 font-bold hover:underline mr-2 flex-shrink-0">تحميل</a>` : '<span class="text-indigo-400 mr-2 flex-shrink-0">مرفق</span>'}
-                        </div>` : ''}
-
-                        <div class="mb-4 text-center py-2 px-3 rounded-xl text-xs font-bold ${effStatus === 'overdue' ? 'bg-rose-50 text-rose-700' : effStatus === 'approved' ? 'bg-emerald-50 text-emerald-700' : 'bg-navy-900 text-white'}" data-countdown="${task.deadline}" data-status="${effStatus}">
-                            ${effStatus === 'approved' ? 'تم اعتماد المهمة بنجاح ✓' : effStatus === 'submitted' ? 'تم التسليم - بانتظار المراجعة' : 'جاري حساب الوقت...'}
+                                <button onclick="deleteTask('${task.id}')" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold transition-all">حذف</button>
+                            ` : ''}
                         </div>
                     </div>
-
-                    <div class="space-y-2 pt-3 border-t border-slate-100">
-                        ${task.fileName ? `
-                        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
-                            <span class="truncate font-semibold text-navy-800 flex items-center gap-1.5">
-                                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> ${escapeHtml(task.fileName)}
-                            </span>
-                            ${task.fileData ? `<a href="${task.fileData}" download="${escapeHtml(task.fileName)}" class="text-emerald-600 font-bold hover:underline mr-2">تحميل</a>` : '<span class="text-slate-400">مرفق</span>'}
-                        </div>` : ''}
-
-                        ${!state.isAdmin && effStatus === 'in_progress' ? `
-                        <label class="w-full cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all">
-                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                            <span>رفع ملف التسليم${task.requiredFileType && task.requiredFileType !== 'any' ? ` (${getFileTypeLabel(task.requiredFileType)})` : ' قبل الوقت'}</span>
-                            <input type="file" class="hidden" accept="${getFileTypeAccept(task.requiredFileType)}" onchange="handleFileUpload(event, '${task.id}')">
-                        </label>` : ''}
-
-                        ${state.isAdmin && effStatus === 'submitted' ? `
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="reviewTask('${task.id}', 'approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-bold transition-all">اعتماد (+${task.points})</button>
-                            <button onclick="reviewTask('${task.id}', 'penalize')" class="bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-bold transition-all">جزاء (-${task.penalty})</button>
-                        </div>` : ''}
-
-                        ${state.isAdmin && effStatus === 'overdue' && task.status !== 'penalized' ? `
-                        <button onclick="reviewTask('${task.id}', 'penalize')" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-bold transition-all">تطبيق جزاء التأخير (-${task.penalty} نقطة)</button>` : ''}
-                    </div>
-                </article>`;
+                `;
             }).join('');
-
             updateCountdowns();
-            lucide.createIcons();
+        };
+
+        function updateCountdowns() {
+            document.querySelectorAll('.countdown-timer').forEach(el => {
+                if (el.dataset.status === 'approved') {
+                    el.textContent = 'مكتملة';
+                    return;
+                }
+                const dl = el.dataset.deadline;
+                if (!dl) {
+                    el.textContent = 'بدون موعد';
+                    return;
+                }
+                const diff = new Date(dl).getTime() - Date.now();
+                if (diff <= 0) {
+                    el.textContent = 'انتهى الوقت';
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                el.textContent = `متبقي: ${days}ي ${hrs}س ${mins}د`;
+            });
+        }
+
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboard-body');
+            const sorted = [...state.members].sort((a, b) => ((b.points || 0) - (b.penalties || 0)) - ((a.points || 0) - (a.penalties || 0)));
+            tbody.innerHTML = sorted.map((m, idx) => {
+                const net = (m.points || 0) - (m.penalties || 0);
+                return `
+                    <tr class="hover:bg-slate-50 transition-all">
+                        <td class="py-4 px-5 font-extrabold text-navy-900">#${idx + 1}</td>
+                        <td class="py-4 px-5">
+                            <p class="font-bold text-slate-800">${m.name}</p>
+                            <p class="text-xs text-slate-400" dir="ltr">${m.email}</p>
+                        </td>
+                        <td class="py-4 px-5 font-semibold">${m.completed || 0}</td>
+                        <td class="py-4 px-5 font-bold text-emerald-600">+${m.points || 0}</td>
+                        <td class="py-4 px-5 font-bold text-rose-600">-${m.penalties || 0}</td>
+                        <td class="py-4 px-5 font-extrabold text-navy-800">${net}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notes-container');
+            if (!state.notes.length) {
+                container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-dashed border-slate-200">لا توجد ملاحظات بعد. كن أول من يشارك ملاحظة مع الفريق.</div>';
+                return;
+            }
+            container.innerHTML = state.notes.map(n => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm text-navy-900">${n.authorName || 'عضو'}</span>
+                        <span class="text-[11px] text-slate-400">${n.createdAt ? new Date(n.createdAt).toLocaleString('ar-SA') : ''}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${n.text}</p>
+                </div>
+            `).join('');
+        }
+
+        window.addNote = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('note-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const noteObj = {
+                text,
+                authorName: state.currentUser.name,
+                authorEmail: state.currentUser.email,
+                createdAt: Date.now()
+            };
+
+            if (state.useFirebase && db) {
+                await addDoc(collection(db, 'artifacts', state.appId, 'public', 'data', 'notes'), noteObj);
+            } else {
+                state.notes.unshift({ id: 'note-' + Date.now(), ...noteObj });
+                saveLocalData();
+                renderNotes();
+            }
+            input.value = '';
+            showToast("تم نشر الملاحظة بنجاح", "success");
+        };
+
+        window.openTaskModal = () => {
+            const memberOptions = state.members.map(m => `<option value="${m.email}">${m.name}</option>`).join('');
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-navy-900">إضافة مهمة جديدة</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="createTask(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المهمة</label>
+                            <input type="text" id="t-title" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الوصف</label>
+                            <textarea id="t-desc" rows="3" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">تعيين إلى</label>
+                                <select id="t-assignee" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                    <option value="">الجميع</option>
+                                    ${memberOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">الموعد النهائي</label>
+                                <input type="datetime-local" id="t-deadline" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">نقاط المكافأة</label>
+                                <input type="number" id="t-points" value="10" min="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">نقاط الجزاء</label>
+                                <input type="number" id="t-penalty" value="5" min="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">نوع الملف المطلوب</label>
+                                <input type="text" id="t-filetype" placeholder="مثال: PDF" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl transition-all">حفظ المهمة</button>
+                    </form>
+                </div>
+            `);
+        };
+
+        window.createTask = async (e) => {
+            e.preventDefault();
+            const assigneeEmail = document.getElementById('t-assignee').value;
+            const assignee = state.members.find(m => m.email === assigneeEmail);
+            const taskObj = {
+                title: document.getElementById('t-title').value.trim(),
+                description: document.getElementById('t-desc').value.trim(),
+                assigneeEmail: assigneeEmail || '',
+                assigneeName: assignee ? assignee.name : 'الجميع',
+                deadline: document.getElementById('t-deadline').value,
+                points: Number(document.getElementById('t-points').value) || 10,
+                penalty: Number(document.getElementById('t-penalty').value) || 5,
+                fileType: document.getElementById('t-filetype').value.trim(),
+                status: 'in_progress',
+                createdAt: Date.now()
+            };
+
+            if (state.useFirebase && db) {
+                await addDoc(collection(db, 'artifacts', state.appId, 'public', 'data', 'tasks'), taskObj);
+            } else {
+                state.tasks.unshift({ id: 'task-' + Date.now(), ...taskObj });
+                saveLocalData();
+                refreshAllViews();
+            }
+            closeModal();
+            showToast("تمت إضافة المهمة بنجاح", "success");
+        };
+
+        window.openSubmitModal = (taskId) => {
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-navy-900">تسليم المهمة</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="submitTask(event, '${taskId}')" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ارفق ملف أو رابط التسليم</label>
+                            <input type="text" id="submit-file-name" required placeholder="مثال: report.pdf أو رابط Drive" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-all">إرسال للمراجعة</button>
+                    </form>
+                </div>
+            `);
+        };
+
+        window.submitTask = async (e, taskId) => {
+            e.preventDefault();
+            const submissionFile = document.getElementById('submit-file-name').value.trim();
+            if (state.useFirebase && db) {
+                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), {
+                    status: 'submitted',
+                    submissionFile,
+                    submittedBy: state.currentUser.email
+                });
+            } else {
+                const task = state.tasks.find(t => t.id === taskId);
+                if (task) {
+                    task.status = 'submitted';
+                    task.submissionFile = submissionFile;
+                    task.submittedBy = state.currentUser.email;
+                    saveLocalData();
+                    refreshAllViews();
+                }
+            }
+            closeModal();
+            showToast("تم تسليم المهمة بانتظار مراجعة Admin", "success");
+        };
+
+        window.approveTask = async (taskId) => {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const targetEmail = (task.submittedBy || task.assigneeEmail || '').toLowerCase();
+            const member = state.members.find(m => m.email.toLowerCase() === targetEmail);
+
+            if (state.useFirebase && db) {
+                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), { status: 'approved' });
+                if (member) {
+                    await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'members', member.id), {
+                        completed: (member.completed || 0) + 1,
+                        points: (member.points || 0) + (task.points || 10)
+                    });
+                }
+            } else {
+                task.status = 'approved';
+                if (member) {
+                    member.completed = (member.completed || 0) + 1;
+                    member.points = (member.points || 0) + (task.points || 10);
+                }
+                saveLocalData();
+                refreshAllViews();
+            }
+            showToast("تم اعتماد المهمة وإضافة النقاط للعضو", "success");
+        };
+
+        window.deleteTask = async (taskId) => {
+            if (!confirm("هل أنت متأكد من حذف هذه المهمة؟")) return;
+            if (state.useFirebase && db) {
+                await deleteDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId));
+            } else {
+                state.tasks = state.tasks.filter(t => t.id !== taskId);
+                saveLocalData();
+                refreshAllViews();
+            }
+            showToast("تم حذف المهمة", "info");
         };
 
         function renderAdminUsers() {
             const tbody = document.getElementById('admin-users-body');
             if (!tbody) return;
-
-            if (!state.members || state.members.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">لا يوجد أعضاء مسجلون بعد.</td></tr>`;
-                return;
-            }
-
             tbody.innerHTML = state.members.map(m => {
-                const isPrimaryAdmin = m.email?.toLowerCase() === state.adminEmail.toLowerCase();
-                const isMemberAdmin = isPrimaryAdmin || m.role === 'admin';
+                const isAdm = m.role === 'admin' || m.email.toLowerCase() === state.adminEmail.toLowerCase();
                 return `
-                <tr class="hover:bg-slate-50/80 transition-all">
-                    <td class="py-3.5 px-5 font-bold text-slate-800">${escapeHtml(m.name)}</td>
-                    <td class="py-3.5 px-5 text-xs text-slate-500" dir="ltr">${escapeHtml(m.email)}</td>
-                    <td class="py-3.5 px-5">
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isMemberAdmin ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">
-                            ${isPrimaryAdmin ? 'Admin (الأساسي)' : isMemberAdmin ? 'Admin' : 'عضو'}
-                        </span>
-                    </td>
-                    <td class="py-3.5 px-5 text-center">
-                        ${isPrimaryAdmin
-                            ? '<span class="text-xs text-slate-400 font-semibold">حساب أساسي</span>'
-                            : `<button onclick="toggleMemberAdmin('${m.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${isMemberAdmin ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-navy-800 text-white hover:bg-navy-900'}">
-                                ${isMemberAdmin ? 'إزالة صلاحية Admin' : 'ترقية إلى Admin'}
-                               </button>`
-                        }
-                    </td>
-                </tr>`;
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3.5 px-5 font-bold text-slate-800">${m.name}</td>
+                        <td class="py-3.5 px-5 text-slate-500" dir="ltr">${m.email}</td>
+                        <td class="py-3.5 px-5">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isAdm ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                                ${isAdm ? 'Admin' : 'عضو'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-center">
+                            ${m.email.toLowerCase() === state.adminEmail.toLowerCase()
+                                ? '<span class="text-xs text-slate-400">Admin رئيسي</span>'
+                                : `<button onclick="toggleMemberRole('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${isAdm ? 'bg-rose-50 text-rose-600' : 'bg-navy-800 text-white'}">${isAdm ? 'إلغاء Admin' : 'ترقية إلى Admin'}</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
             }).join('');
         }
 
-        window.toggleMemberAdmin = async (memberId) => {
+        window.toggleMemberRole = async (memberId) => {
             const member = state.members.find(m => m.id === memberId);
             if (!member) return;
-            if (member.email?.toLowerCase() === state.adminEmail.toLowerCase()) {
-                return showToast('لا يمكن تعديل صلاحية Admin الأساسي', 'error');
-            }
             const newRole = member.role === 'admin' ? 'member' : 'admin';
-
             if (state.useFirebase && db) {
                 await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'members', memberId), { role: newRole });
             } else {
@@ -934,515 +1090,44 @@
                 saveLocalData();
                 renderAdminUsers();
             }
-            showToast(newRole === 'admin' ? `تم ترقية ${member.name} إلى Admin بنجاح` : `تم إرجاع ${member.name} كعضو عادي`, 'success');
+            showToast("تم تحديث صلاحية العضو", "success");
         };
 
-        function updateCountdowns() {
-            document.querySelectorAll('[data-countdown]').forEach(el => {
-                const status = el.dataset.status;
-                if (status === 'approved' || status === 'submitted') return;
-                const target = new Date(el.dataset.countdown).getTime();
-                const diff = target - Date.now();
-
-                if (diff <= 0) {
-                    el.textContent = 'انتهى الوقت المحدد!';
-                    el.className = 'mb-4 text-center py-2 px-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700';
-                    return;
-                }
-                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                const m = Math.floor((diff / (1000 * 60)) % 60);
-                const s = Math.floor((diff / 1000) % 60);
-                el.textContent = `الوقت المتبقي: ${d > 0 ? d + 'ي ' : ''}${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-            });
-        }
-
-        function renderLeaderboard() {
-            const tbody = document.getElementById('leaderboard-body');
-            if (!tbody) return;
-            const sorted = [...state.members]
-                .filter(m => m.email?.toLowerCase() !== state.adminEmail.toLowerCase())
-                .sort((a, b) => ((b.points || 0) - (b.penalties || 0)) - ((a.points || 0) - (a.penalties || 0)));
-
-            if (sorted.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">لا يوجد أعضاء مسجلون بعد.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = sorted.map((m, idx) => {
-                const net = (m.points || 0) - (m.penalties || 0);
-                return `
-                <tr class="hover:bg-slate-50/80 transition-all">
-                    <td class="py-4 px-5 font-extrabold text-navy-900">${idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : idx + 1}</td>
-                    <td class="py-4 px-5">
-                        <div class="font-bold text-slate-800">${escapeHtml(m.name)}</div>
-                        <div class="text-xs text-slate-400" dir="ltr">${escapeHtml(m.email)}</div>
-                    </td>
-                    <td class="py-4 px-5 font-bold text-slate-700">${m.completed || 0}</td>
-                    <td class="py-4 px-5 font-bold text-emerald-600">+${m.points || 0}</td>
-                    <td class="py-4 px-5 font-bold text-rose-600">-${m.penalties || 0}</td>
-                    <td class="py-4 px-5 font-extrabold ${net >= 0 ? 'text-navy-900' : 'text-rose-600'}">${net}</td>
-                </tr>`;
-            }).join('');
-        }
-
-        function renderNotes() {
-            const container = document.getElementById('notes-container');
-            if (!container) return;
-            const list = [...state.notes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-            if (list.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">
-                        لا توجد ملاحظات بعد. كن أول من يكتب رسالة للجميع!
-                    </div>`;
-                return;
-            }
-
-            container.innerHTML = list.map(note => {
-                const timeStr = new Date(note.createdAt).toLocaleString('ar-EG', {
-                    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                });
-                const canDelete = state.isAdmin || note.authorEmail?.toLowerCase() === state.currentUser?.email;
-                const replies = Array.isArray(note.replies) ? note.replies : [];
-
-                return `
-                <article class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full ${note.isAdmin ? 'bg-amber-100 text-amber-700' : 'bg-navy-800/10 text-navy-800'} flex items-center justify-center font-bold text-sm">
-                                ${escapeHtml((note.authorName || '?').charAt(0).toUpperCase())}
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-sm text-navy-900">${escapeHtml(note.authorName)}</span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${note.isAdmin ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${note.isAdmin ? 'Admin' : 'عضو'}</span>
-                                </div>
-                                <span class="text-[11px] text-slate-400">${timeStr}</span>
-                            </div>
-                        </div>
-                        ${canDelete ? `
-                        <button onclick="deleteNote('${note.id}')" title="حذف الملاحظة" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-all">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>` : ''}
-                    </div>
-
-                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(note.text)}</p>
-
-                    <div class="pt-3 border-t border-slate-100 space-y-3">
-                        ${replies.map(rep => `
-                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                            <div class="flex items-center justify-between mb-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-xs text-navy-900">${escapeHtml(rep.authorName)}</span>
-                                    ${rep.isAdmin ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Admin</span>' : ''}
-                                </div>
-                                <span class="text-[10px] text-slate-400">${new Date(rep.createdAt).toLocaleString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-                            </div>
-                            <p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtml(rep.text)}</p>
-                        </div>`).join('')}
-
-                        <form onsubmit="addNoteReply(event, '${note.id}')" class="flex gap-2">
-                            <input type="text" required placeholder="اكتب رداً أو تعليقاً..." class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-navy-800">
-                            <button type="submit" class="bg-slate-800 hover:bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">رد</button>
-                        </form>
-                    </div>
-                </article>`;
-            }).join('');
-            lucide.createIcons();
-        }
-
-        window.addNote = async (e) => {
-            e.preventDefault();
-            const input = document.getElementById('note-input');
-            const text = input.value.trim();
-            if (!text || !state.currentUser) return;
-
-            const payload = {
-                authorName: state.currentUser.name,
-                authorEmail: state.currentUser.email,
-                isAdmin: state.isAdmin,
-                text,
-                createdAt: new Date().toISOString(),
-                replies: []
-            };
-
-            if (state.useFirebase && db) {
-                await addDoc(collection(db, 'artifacts', state.appId, 'public', 'data', 'notes'), payload);
-            } else {
-                state.notes.unshift({ id: 'note-' + Date.now(), ...payload });
-                saveLocalData();
-                renderNotes();
-            }
-            input.value = '';
-            showToast('تم نشر الملاحظة للجميع', 'success');
+        window.saveAdminEmail = () => {
+            const val = document.getElementById('admin-email-input').value.trim().toLowerCase();
+            if (!val) return;
+            state.adminEmail = val;
+            document.getElementById('auth-admin-hint').textContent = val;
+            showToast("تم تحديث بريد Admin بنجاح", "success");
         };
 
-        window.addNoteReply = async (e, noteId) => {
-            e.preventDefault();
-            const input = e.target.querySelector('input');
-            const text = input.value.trim();
-            if (!text || !state.currentUser) return;
-
-            const note = state.notes.find(n => n.id === noteId);
-            if (!note) return;
-
-            const newReply = {
-                id: 'rep-' + Date.now(),
-                authorName: state.currentUser.name,
-                authorEmail: state.currentUser.email,
-                isAdmin: state.isAdmin,
-                text,
-                createdAt: new Date().toISOString()
-            };
-
-            const updatedReplies = [...(Array.isArray(note.replies) ? note.replies : []), newReply];
-
-            if (state.useFirebase && db) {
-                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'notes', noteId), { replies: updatedReplies });
-            } else {
-                note.replies = updatedReplies;
-                saveLocalData();
-                renderNotes();
-            }
-            input.value = '';
-            showToast('تمت إضافة ردك بنجاح', 'success');
-        };
-
-        window.deleteNote = async (noteId) => {
-            if (state.useFirebase && db) {
-                await deleteDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'notes', noteId));
-            } else {
-                state.notes = state.notes.filter(n => n.id !== noteId);
-                saveLocalData();
-                renderNotes();
-            }
-            showToast('تم حذف الملاحظة', 'success');
-        };
-
-        window.openTaskModal = (taskId = null) => {
-            const task = taskId ? state.tasks.find(t => t.id === taskId) : null;
-            const defaultDeadline = task ? task.deadline.slice(0, 16) : new Date(Date.now() + 86400000).toISOString().slice(0, 16);
-            const currentFileType = task?.requiredFileType || 'any';
-
-            const modal = document.getElementById('modal-content');
-            modal.innerHTML = `
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-navy-900">${task ? 'تعديل المهمة' : 'إضافة مهمة جديدة'}</h3>
-                    <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
-                </div>
-                <form onsubmit="saveTask(event, '${taskId || ''}')" class="p-6 space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">عنوان المهمة</label>
-                        <input type="text" id="t-title" required value="${task ? escapeHtml(task.title) : ''}" placeholder="مثال: إعداد التقرير الأسبوعي" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">التفاصيل / المطلوب</label>
-                        <textarea id="t-desc" rows="3" placeholder="اكتب تفاصيل المهمة والملف المطلوب رفعه..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800">${task ? escapeHtml(task.description) : ''}</textarea>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">نوع الملف المطلوب تسليمه</label>
-                        <select id="t-file-type" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800">
-                            <option value="any" ${currentFileType === 'any' ? 'selected' : ''}>أي نوع ملف</option>
-                            <option value="pdf" ${currentFileType === 'pdf' ? 'selected' : ''}>ملف PDF (.pdf)</option>
-                            <option value="word" ${currentFileType === 'word' ? 'selected' : ''}>مستند Word (.doc, .docx)</option>
-                            <option value="excel" ${currentFileType === 'excel' ? 'selected' : ''}>جدول Excel (.xls, .xlsx, .csv)</option>
-                            <option value="ppt" ${currentFileType === 'ppt' ? 'selected' : ''}>عرض PowerPoint (.ppt, .pptx)</option>
-                            <option value="image" ${currentFileType === 'image' ? 'selected' : ''}>صورة (.png, .jpg, .jpeg, .webp)</option>
-                            <option value="zip" ${currentFileType === 'zip' ? 'selected' : ''}>ملف مضغوط (.zip, .rar)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">إرفاق ملف شرح أو توضيح <span class="text-slate-400 font-normal">(اختياري)</span></label>
-                        <input type="file" id="t-instruction-file" class="w-full text-xs text-slate-600 file:ml-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 bg-slate-50 border border-slate-200 rounded-xl p-1.5 cursor-pointer">
-                        ${task?.instructionFileName ? `<p class="text-[11px] text-indigo-600 mt-1 font-semibold">الملف المرفق حالياً: ${escapeHtml(task.instructionFileName)}</p>` : ''}
-                        <p class="text-[11px] text-slate-400 mt-1">الحد الأقصى لحجم الملف 500KB لضمان سرعة الحفظ.</p>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني للعضو المكلّف</label>
-                        <input type="email" id="t-email" required dir="ltr" list="members-datalist" value="${task ? escapeHtml(task.assigneeEmail) : ''}" placeholder="member@example.com" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-right outline-none focus:ring-2 focus:ring-navy-800">
-                        <datalist id="members-datalist">
-                            ${state.members.map(m => `<option value="${escapeHtml(m.email)}">${escapeHtml(m.name)}</option>`).join('')}
-                        </datalist>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">الموعد النهائي للتسليم</label>
-                        <input type="datetime-local" id="t-deadline" required value="${defaultDeadline}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800">
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-emerald-700 mb-1.5">نقاط المكافأة</label>
-                            <input type="number" id="t-points" min="0" required value="${task ? task.points : 100}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-emerald-600">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-rose-600 mb-1.5">نقاط الجزاء (عند التأخير)</label>
-                            <input type="number" id="t-penalty" min="0" required value="${task ? task.penalty : 30}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-rose-600">
-                        </div>
-                    </div>
-                    <label class="flex items-center gap-2.5 p-3 bg-blue-50/70 border border-blue-100 rounded-xl cursor-pointer">
-                        <input type="checkbox" id="t-send-email" ${!task ? 'checked' : ''} class="w-4 h-4 text-navy-800 rounded focus:ring-navy-800">
-                        <span class="text-xs font-bold text-navy-900">إرسال رسالة إشعار على البريد الإلكتروني للعضو عند الحفظ</span>
-                    </label>
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                        <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">إلغاء</button>
-                        <button type="submit" class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20">${task ? 'حفظ التعديلات' : 'إضافة المهمة'}</button>
-                    </div>
-                </form>`;
+        function openModal(html) {
+            document.getElementById('modal-content').innerHTML = html;
             document.getElementById('modal-overlay').classList.remove('hidden');
             document.getElementById('modal-overlay').classList.add('flex');
             lucide.createIcons();
-        };
+        }
 
         window.closeModal = () => {
             document.getElementById('modal-overlay').classList.add('hidden');
             document.getElementById('modal-overlay').classList.remove('flex');
         };
 
-        window.saveTask = async (e, taskId) => {
-            e.preventDefault();
-            const title = document.getElementById('t-title').value.trim();
-            const description = document.getElementById('t-desc').value.trim();
-            const requiredFileType = document.getElementById('t-file-type').value;
-            const assigneeEmail = document.getElementById('t-email').value.trim().toLowerCase();
-            const deadline = new Date(document.getElementById('t-deadline').value).toISOString();
-            const points = Number(document.getElementById('t-points').value) || 0;
-            const penalty = Number(document.getElementById('t-penalty').value) || 0;
-            const shouldSendEmail = document.getElementById('t-send-email')?.checked;
-            const instFileInput = document.getElementById('t-instruction-file');
-            const instFile = instFileInput?.files?.[0];
-
-            if (instFile && instFile.size > 1024 * 500) {
-                showToast('حجم ملف الشرح كبير (الحد الأقصى 500KB)', 'error');
-                return;
-            }
-
-            const existingTask = taskId ? state.tasks.find(t => t.id === taskId) : null;
-            const memberObj = state.members.find(m => m.email?.toLowerCase() === assigneeEmail);
-            const assigneeName = memberObj ? memberObj.name : assigneeEmail.split('@')[0];
-
-            const commitSave = async (instructionFileName, instructionFileData) => {
-                const payload = {
-                    title,
-                    description,
-                    requiredFileType,
-                    instructionFileName,
-                    instructionFileData,
-                    assigneeEmail,
-                    assigneeName,
-                    deadline,
-                    points,
-                    penalty
-                };
-
-                if (state.useFirebase && db) {
-                    if (taskId) {
-                        await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), payload);
-                    } else {
-                        await addDoc(collection(db, 'artifacts', state.appId, 'public', 'data', 'tasks'), {
-                            ...payload, status: 'in_progress', fileName: '', fileData: '', submittedAt: null, createdAt: new Date().toISOString()
-                        });
-                    }
-                } else {
-                    if (taskId) {
-                        const idx = state.tasks.findIndex(t => t.id === taskId);
-                        if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], ...payload };
-                    } else {
-                        state.tasks.unshift({
-                            id: 'task-' + Date.now(), ...payload, status: 'in_progress', fileName: '', fileData: '', submittedAt: null, createdAt: new Date().toISOString()
-                        });
-                    }
-                    saveLocalData();
-                    renderAll();
-                }
-                closeModal();
-                showToast(taskId ? 'تم تحديث المهمة بنجاح' : 'تمت إضافة المهمة بنجاح', 'success');
-
-                if (shouldSendEmail) {
-                    triggerMailtoNotification(payload);
-                }
-            };
-
-            if (instFile) {
-                const reader = new FileReader();
-                reader.onload = async (ev) => {
-                    await commitSave(instFile.name, ev.target.result);
-                };
-                reader.readAsDataURL(instFile);
-            } else {
-                await commitSave(existingTask?.instructionFileName || '', existingTask?.instructionFileData || '');
-            }
-        };
-
-        window.deleteTask = async (taskId) => {
-            if (state.useFirebase && db) {
-                await deleteDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId));
-            } else {
-                state.tasks = state.tasks.filter(t => t.id !== taskId);
-                saveLocalData();
-                renderAll();
-            }
-            showToast('تم حذف المهمة بنجاح', 'success');
-        };
-
-        window.handleFileUpload = (e, taskId) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const task = state.tasks.find(t => t.id === taskId);
-            if (task && !isValidFileType(file.name, task.requiredFileType)) {
-                showToast(`يرجى رفع ملف من النوع المطلوب: ${getFileTypeLabel(task.requiredFileType)}`, 'error');
-                e.target.value = '';
-                return;
-            }
-            if (file.size > 1024 * 500) {
-                showToast('حجم الملف كبير (الحد الأقصى 500KB للتخزين السريع)', 'error');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = async (ev) => {
-                const fileData = ev.target.result;
-                const updatePayload = {
-                    status: 'submitted',
-                    fileName: file.name,
-                    fileData,
-                    submittedAt: new Date().toISOString()
-                };
-                if (state.useFirebase && db) {
-                    await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), updatePayload);
-                } else {
-                    const targetTask = state.tasks.find(t => t.id === taskId);
-                    if (targetTask) Object.assign(targetTask, updatePayload);
-                    saveLocalData();
-                    renderAll();
-                }
-                showToast('تم رفع الملف وتسليم المهمة في الوقت المحدد!', 'success');
-            };
-            reader.readAsDataURL(file);
-        };
-
-        window.reviewTask = async (taskId, action) => {
-            const task = state.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            const newStatus = action === 'approve' ? 'approved' : 'penalized';
-
-            let member = state.members.find(m => m.email?.toLowerCase() === task.assigneeEmail?.toLowerCase());
-            if (state.useFirebase && db) {
-                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), { status: newStatus });
-                if (member) {
-                    await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'members', member.id), {
-                        completed: (member.completed || 0) + (action === 'approve' ? 1 : 0),
-                        points: (member.points || 0) + (action === 'approve' ? Number(task.points) : 0),
-                        penalties: (member.penalties || 0) + (action === 'penalize' ? Number(task.penalty) : 0),
-                    });
-                }
-            } else {
-                task.status = newStatus;
-                if (member) {
-                    if (action === 'approve') {
-                        member.completed = (member.completed || 0) + 1;
-                        member.points = (member.points || 0) + Number(task.points);
-                    } else {
-                        member.penalties = (member.penalties || 0) + Number(task.penalty);
-                    }
-                }
-                saveLocalData();
-                renderAll();
-            }
-            showToast(action === 'approve' ? 'تم اعتماد المهمة وإضافة النقاط!' : 'تم تطبيق جزاء التأخير على العضو', action === 'approve' ? 'success' : 'error');
-        };
-
-        function showToast(msg, type = 'info') {
+        function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-navy-900 text-white'
+            };
             const el = document.createElement('div');
-            const colors = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-rose-600 text-white' : 'bg-navy-900 text-white';
-            el.className = `${colors} px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 pointer-events-auto transform transition-all`;
-            el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-bold pointer-events-auto transition-all`;
+            el.textContent = message;
             container.appendChild(el);
-            setTimeout(() => { el.remove(); }, 3500);
+            setTimeout(() => el.remove(), 3500);
         }
 
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-        }
-
-        function getFileTypeLabel(type) {
-            const labels = {
-                any: 'أي ملف',
-                pdf: 'PDF',
-                word: 'Word',
-                excel: 'Excel',
-                ppt: 'PowerPoint',
-                image: 'صورة',
-                zip: 'ملف مضغوط'
-            };
-            return labels[type] || 'أي ملف';
-        }
-
-        function getFileTypeAccept(type) {
-            const accepts = {
-                any: '',
-                pdf: '.pdf,application/pdf',
-                word: '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                excel: '.xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                ppt: '.ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation',
-                image: 'image/*',
-                zip: '.zip,.rar,.7z'
-            };
-            return accepts[type] || '';
-        }
-
-        function isValidFileType(fileName, requiredType) {
-            if (!requiredType || requiredType === 'any') return true;
-            const ext = (fileName.split('.').pop() || '').toLowerCase();
-            const allowed = {
-                pdf: ['pdf'],
-                word: ['doc', 'docx'],
-                excel: ['xls', 'xlsx', 'csv'],
-                ppt: ['ppt', 'pptx'],
-                image: ['png', 'jpg', 'jpeg', 'webp', 'gif'],
-                zip: ['zip', 'rar', '7z']
-            };
-            return (allowed[requiredType] || []).includes(ext);
-        }
-
-        function triggerMailtoNotification(task) {
-            const deadlineStr = new Date(task.deadline).toLocaleString('ar-EG', {
-                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-            });
-            const subject = `مهمة جديدة: ${task.title}`;
-            const body = [
-                `مرحباً ${task.assigneeName || ''},`,
-                ``,
-                `تم تكليفك بمهمة جديدة في نظام إدارة المهام:`,
-                `• عنوان المهمة: ${task.title}`,
-                `• التفاصيل: ${task.description || 'لا توجد تفاصيل إضافية'}`,
-                `• الموعد النهائي للتسليم: ${deadlineStr}`,
-                `• نوع الملف المطلوب: ${getFileTypeLabel(task.requiredFileType)}`,
-                `• نقاط المكافأة: +${task.points} نقطة`,
-                `• جزاء التأخير: -${task.penalty} نقطة`,
-                task.instructionFileName ? `• يوجد ملف شرح مرفق داخل النظام: ${task.instructionFileName}` : '',
-                ``,
-                `يرجى الدخول إلى النظام ورفع الملف قبل انتهاء الوقت المحدد.`,
-                `مع التحية،`,
-                `Admin`
-            ].filter(Boolean).join('\n');
-
-            const mailtoUrl = `mailto:${encodeURIComponent(task.assigneeEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-            const link = document.createElement('a');
-            link.href = mailtoUrl;
-            link.target = '_blank';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        }
-
-        window.sendTaskEmail = (taskId) => {
-            const task = state.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            triggerMailtoNotification(task);
-            showToast('تم فتح رسالة البريد الإلكتروني الجاهزة للإرسال', 'success');
-        };
-
-        window.addEventListener('DOMContentLoaded', initApp);
+        initApp();
     </script>
 </body>
 </html>
