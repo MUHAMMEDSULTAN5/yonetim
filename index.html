@@ -124,7 +124,7 @@
                         <span>إعدادات صلاحيات Admin</span>
                     </div>
                     <p>البريد الإلكتروني المعتمد كـ Admin هو: <span dir="ltr" class="font-bold text-navy-900 select-all" id="auth-admin-hint">mohamad.sultan2005@gmail.com</span></p>
-                    <p class="mt-1 text-slate-500">النظام يعمل بالوضع الرسمي ويتم حفظ جميع البيانات والمهام بشكل دائم وآمن.</p>
+                    <p class="mt-1 text-slate-500">يرجى إنشاء حساب جديد أولاً بكلمة مرور خاصة بك لتتمكن من تسجيل الدخول.</p>
                 </div>
             </div>
         </div>
@@ -178,6 +178,10 @@
                             <p id="user-display-email" class="text-xs text-slate-400 truncate" dir="ltr">email@example.com</p>
                         </div>
                     </div>
+                    <button onclick="openChangePasswordModal()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 mb-2 rounded-xl text-sm font-bold text-slate-200 hover:bg-white/10 hover:text-white transition-all">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <span>تغيير كلمة المرور</span>
+                    </button>
                     <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                         <span>تسجيل الخروج</span>
@@ -377,7 +381,7 @@
     <!-- FIREBASE & APP LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithCustomToken, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         window.DEFAULT_ADMIN_EMAIL = "mohamad.sultan2005@gmail.com";
@@ -442,7 +446,12 @@
                 try {
                     const session = JSON.parse(savedSession);
                     if (session && session.email) {
-                        await setupUserSession(session.uid, session.email, session.name);
+                        const memberExists = state.useFirebase || state.members.some(m => m.email.toLowerCase() === session.email.toLowerCase());
+                        if (memberExists) {
+                            await setupUserSession(session.uid, session.email, session.name);
+                        } else {
+                            localStorage.removeItem('tm_session');
+                        }
                     }
                 } catch (e) {
                     localStorage.removeItem('tm_session');
@@ -456,20 +465,13 @@
         function setupFallbackMode() {
             state.useFirebase = false;
             const statusEl = document.getElementById('db-status-text');
-            if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - يتم حفظ جميع المهام والأعضاء والتعديلات بشكل دائم وتلقائي.";
+            if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - يتم حفظ جميع المهام والأعضاء وكلمات المرور بشكل دائم.";
 
             const savedMembers = localStorage.getItem('tm_members');
             const savedTasks = localStorage.getItem('tm_tasks');
             const savedNotes = localStorage.getItem('tm_notes');
 
-            if (savedMembers) {
-                state.members = JSON.parse(savedMembers);
-            } else {
-                state.members = [
-                    { id: 'admin-1', name: 'محمد سلطان (Admin)', email: state.adminEmail, role: 'admin', completed: 0, points: 0, penalties: 0 }
-                ];
-            }
-
+            state.members = savedMembers ? JSON.parse(savedMembers) : [];
             state.tasks = savedTasks ? JSON.parse(savedTasks) : [];
             state.notes = savedNotes ? JSON.parse(savedNotes) : [];
         }
@@ -531,11 +533,11 @@
                     }
                     await setupUserSession(cred.user.uid, email, name);
                 } catch (err) {
-                    let msg = "تعذر تسجيل الدخول: تأكد من صحة البريد الإلكتروني وكلمة المرور (6 أحرف على الأقل).";
+                    let msg = "تعذر تسجيل الدخول: تأكد من صحة البريد الإلكتروني وكلمة المرور.";
                     if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
-                        msg = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+                        msg = "البريد الإلكتروني غير مسجل أو كلمة المرور غير صحيحة. يرجى إنشاء حساب جديد أولاً.";
                     } else if (err.code === 'auth/email-already-in-use') {
-                        msg = "هذا البريد الإلكتروني مسجل مسبقاً.";
+                        msg = "هذا البريد الإلكتروني مسجل مسبقاً. يرجى تسجيل الدخول.";
                     } else if (err.code === 'auth/weak-password') {
                         msg = "كلمة المرور ضعيفة، يجب أن تكون 6 أحرف على الأقل.";
                     }
@@ -543,10 +545,16 @@
                     errorEl.classList.remove('hidden');
                 }
             } else {
+                // الوضع المحلي: التحقق الصارم من وجود الحساب وتطابق كلمة المرور
                 if (state.authMode === 'register') {
                     const exists = state.members.find(m => m.email.toLowerCase() === email);
                     if (exists) {
-                        errorEl.textContent = "هذا البريد الإلكتروني مسجل مسبقاً.";
+                        errorEl.textContent = "هذا البريد الإلكتروني مسجل مسبقاً. يرجى الانتقال إلى تبويب تسجيل الدخول.";
+                        errorEl.classList.remove('hidden');
+                        return;
+                    }
+                    if (password.length < 6) {
+                        errorEl.textContent = "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
                         errorEl.classList.remove('hidden');
                         return;
                     }
@@ -554,6 +562,7 @@
                         id: 'user-' + Date.now(),
                         name,
                         email,
+                        password,
                         role: email === state.adminEmail.toLowerCase() ? 'admin' : 'member',
                         completed: 0,
                         points: 0,
@@ -564,19 +573,16 @@
                     await setupUserSession(newMember.id, newMember.email, newMember.name);
                     showToast("تم إنشاء الحساب بنجاح", "success");
                 } else {
-                    let member = state.members.find(m => m.email.toLowerCase() === email);
+                    const member = state.members.find(m => m.email.toLowerCase() === email);
                     if (!member) {
-                        member = {
-                            id: 'user-' + Date.now(),
-                            name,
-                            email,
-                            role: email === state.adminEmail.toLowerCase() ? 'admin' : 'member',
-                            completed: 0,
-                            points: 0,
-                            penalties: 0
-                        };
-                        state.members.push(member);
-                        saveLocalData();
+                        errorEl.textContent = "هذا الحساب غير موجود. يرجى الضغط على «حساب جديد» وإنشاء حساب أولاً.";
+                        errorEl.classList.remove('hidden');
+                        return;
+                    }
+                    if (!member.password || member.password !== password) {
+                        errorEl.textContent = "كلمة المرور غير صحيحة.";
+                        errorEl.classList.remove('hidden');
+                        return;
                     }
                     await setupUserSession(member.id, member.email, member.name);
                 }
@@ -662,6 +668,91 @@
             state.isAdmin = false;
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
+        };
+
+        window.openChangePasswordModal = () => {
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="key-round" class="w-5 h-5 text-navy-800"></i>
+                            <span>تغيير كلمة المرور</span>
+                        </h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <form onsubmit="handleChangePassword(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الحالية</label>
+                            <input type="password" id="cp-current" required dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-right outline-none focus:ring-2 focus:ring-navy-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+                            <input type="password" id="cp-new" required minlength="6" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-right outline-none focus:ring-2 focus:ring-navy-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة</label>
+                            <input type="password" id="cp-confirm" required minlength="6" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-right outline-none focus:ring-2 focus:ring-navy-800">
+                        </div>
+                        <div id="cp-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-4 py-2.5 rounded-xl"></div>
+                        <button type="submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl transition-all">
+                            حفظ كلمة المرور الجديدة
+                        </button>
+                    </form>
+                </div>
+            `);
+        };
+
+        window.handleChangePassword = async (e) => {
+            e.preventDefault();
+            const currentPass = document.getElementById('cp-current').value;
+            const newPass = document.getElementById('cp-new').value;
+            const confirmPass = document.getElementById('cp-confirm').value;
+            const errorEl = document.getElementById('cp-error');
+            errorEl.classList.add('hidden');
+
+            if (newPass !== confirmPass) {
+                errorEl.textContent = "كلمتا المرور الجديدتان غير متطابقتين.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (newPass === currentPass) {
+                errorEl.textContent = "يجب أن تكون كلمة المرور الجديدة مختلفة عن الحالية.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (state.useFirebase && auth && auth.currentUser) {
+                try {
+                    const cred = EmailAuthProvider.credential(auth.currentUser.email, currentPass);
+                    await reauthenticateWithCredential(auth.currentUser, cred);
+                    await updatePassword(auth.currentUser, newPass);
+                    closeModal();
+                    showToast("تم تغيير كلمة المرور بنجاح", "success");
+                } catch (err) {
+                    let msg = "تعذر تغيير كلمة المرور. تأكد من صحة كلمة المرور الحالية.";
+                    if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+                        msg = "كلمة المرور الحالية غير صحيحة.";
+                    } else if (err.code === 'auth/weak-password') {
+                        msg = "كلمة المرور الجديدة ضعيفة، استخدم 6 أحرف على الأقل.";
+                    }
+                    errorEl.textContent = msg;
+                    errorEl.classList.remove('hidden');
+                }
+            } else {
+                const member = state.members.find(m => m.email.toLowerCase() === state.currentUser?.email.toLowerCase());
+                if (!member || member.password !== currentPass) {
+                    errorEl.textContent = "كلمة المرور الحالية غير صحيحة.";
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                member.password = newPass;
+                saveLocalData();
+                closeModal();
+                showToast("تم تحديث كلمة المرور بنجاح", "success");
+            }
         };
 
         window.toggleMobileNav = () => {
