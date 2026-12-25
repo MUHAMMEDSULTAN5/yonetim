@@ -545,20 +545,43 @@
                 }
             } else {
                 const existing = state.members.find(m => m.email.toLowerCase() === email);
-                if (!existing) {
-                    state.members.push({
+                if (state.authMode === 'register') {
+                    if (existing) {
+                        errorEl.textContent = "هذا البريد الإلكتروني مسجّل مسبقاً، انتقل إلى تبويب (تسجيل الدخول).";
+                        errorEl.classList.remove('hidden');
+                        return;
+                    }
+                    const newMember = {
                         id: 'user-' + Date.now(),
                         name,
                         email,
+                        password,
                         role: email === state.adminEmail.toLowerCase() ? 'admin' : 'member',
                         completed: 0,
                         points: 0,
                         penalties: 0
-                    });
+                    };
+                    state.members.push(newMember);
                     saveLocalData();
+                    await setupUserSession(newMember.id, email, newMember.name);
+                } else {
+                    if (!existing) {
+                        errorEl.textContent = "الحساب غير موجود. يرجى اختيار تبويب (حساب جديد) لإنشاء حسابك أولاً.";
+                        errorEl.classList.remove('hidden');
+                        return;
+                    }
+                    if (existing.password && existing.password !== password) {
+                        errorEl.textContent = "كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.";
+                        errorEl.classList.remove('hidden');
+                        return;
+                    }
+                    if (!existing.password) {
+                        // Daha önce şifresiz kaydedilmiş hesaplar için ilk girişte şifreyi tanımla
+                        existing.password = password;
+                        saveLocalData();
+                    }
+                    await setupUserSession(existing.id, email, existing.name);
                 }
-                const activeMember = state.members.find(m => m.email.toLowerCase() === email);
-                await setupUserSession(activeMember.id, email, activeMember.name);
             }
         };
 
