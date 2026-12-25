@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,38 +36,49 @@
             font-family: 'Cairo', sans-serif;
             background-color: #f1f5f9;
         }
+
         /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
+
         ::-webkit-scrollbar-track {
             background: #f1f5f9;
         }
+
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 9999px;
         }
+
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
     </style>
 </head>
+
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    </div>
 
     <!-- Custom Modal Container -->
-    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform transition-all"></div>
+    <div id="modal-overlay"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div id="modal-content"
+            class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform transition-all">
+        </div>
     </div>
 
     <!-- AUTH SCREEN -->
-    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900">
+    <div id="auth-screen"
+        class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900">
         <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
             <div class="bg-navy-900 px-8 py-7 text-center text-white relative">
-                <div class="w-16 h-16 bg-emerald-500/20 border border-emerald-400/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <div
+                    class="w-16 h-16 bg-emerald-500/20 border border-emerald-400/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <i data-lucide="check-square" class="w-8 h-8 text-emerald-400"></i>
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight">نظام إدارة المهام</h1>
@@ -76,10 +88,12 @@
             <div class="p-8">
                 <!-- Auth Tabs -->
                 <div class="flex bg-slate-100 p-1 rounded-xl mb-6">
-                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-bold rounded-lg bg-white text-navy-900 shadow-sm transition-all">
+                    <button id="tab-login" onclick="switchAuthTab('login')"
+                        class="flex-1 py-2.5 text-sm font-bold rounded-lg bg-white text-navy-900 shadow-sm transition-all">
                         تسجيل الدخول
                     </button>
-                    <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all">
+                    <button id="tab-register" onclick="switchAuthTab('register')"
+                        class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all">
                         حساب جديد
                     </button>
                 </div>
@@ -90,7 +104,8 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">الاسم الكامل</label>
                         <div class="relative">
                             <i data-lucide="user" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
-                            <input type="text" id="auth-name" placeholder="أدخل اسمك الكامل" class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm">
+                            <input type="text" id="auth-name" placeholder="أدخل اسمك الكامل"
+                                class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm">
                         </div>
                     </div>
 
@@ -98,7 +113,8 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">البريد الإلكتروني</label>
                         <div class="relative">
                             <i data-lucide="mail" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
-                            <input type="email" id="auth-email" required placeholder="name@example.com" dir="ltr" class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
+                            <input type="email" id="auth-email" required placeholder="name@example.com" dir="ltr"
+                                class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
                         </div>
                     </div>
 
@@ -106,31 +122,40 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">كلمة المرور</label>
                         <div class="relative">
                             <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
-                            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
+                            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••"
+                                dir="ltr"
+                                class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
                         </div>
                     </div>
 
-                    <div id="auth-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-4 py-3 rounded-xl"></div>
+                    <div id="auth-error"
+                        class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-4 py-3 rounded-xl">
+                    </div>
 
-                    <button type="submit" id="auth-submit-btn" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl shadow-lg shadow-navy-800/20 transition-all flex items-center justify-center gap-2">
+                    <button type="submit" id="auth-submit-btn"
+                        class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl shadow-lg shadow-navy-800/20 transition-all flex items-center justify-center gap-2">
                         <span>دخول للنظام</span>
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     </button>
 
-                    <button type="button" onclick="quickAdminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl shadow transition-all flex items-center justify-center gap-2 text-sm">
+                    <button type="button" onclick="quickAdminLogin()"
+                        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl shadow transition-all flex items-center justify-center gap-2 text-sm">
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
                         <span>دخول سريع كـ Admin (وضع التجربة)</span>
                     </button>
                 </form>
 
                 <!-- Admin Info Box -->
-                <div class="mt-6 p-3.5 bg-blue-50/80 border border-blue-100 rounded-xl text-xs text-slate-600 leading-relaxed">
+                <div
+                    class="mt-6 p-3.5 bg-blue-50/80 border border-blue-100 rounded-xl text-xs text-slate-600 leading-relaxed">
                     <div class="flex items-center gap-2 font-bold text-navy-800 mb-1">
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
                         <span>إعدادات صلاحيات Admin</span>
                     </div>
-                    <p>البريد الإلكتروني المعتمد كـ Admin هو: <span dir="ltr" class="font-bold text-navy-900 select-all" id="auth-admin-hint">mohamad.sultan2005@gmail.com</span></p>
-                    <p class="mt-1 text-slate-500">ملاحظة: يتم ربط النظام سحابياً عند تفعيل الإعدادات، ويعمل حالياً بوضع حفظ الجلسة/التخزين المتاح تلقائياً.</p>
+                    <p>البريد الإلكتروني المعتمد كـ Admin هو: <span dir="ltr" class="font-bold text-navy-900 select-all"
+                            id="auth-admin-hint">mohamad.sultan2005@gmail.com</span></p>
+                    <p class="mt-1 text-slate-500">ملاحظة: يتم ربط النظام سحابياً عند تفعيل الإعدادات، ويعمل حالياً بوضع
+                        حفظ الجلسة/التخزين المتاح تلقائياً.</p>
                 </div>
             </div>
         </div>
@@ -138,18 +163,21 @@
 
     <!-- MAIN APP DASHBOARD -->
     <div id="app-screen" class="hidden min-h-screen flex flex-col lg:flex-row">
-        
+
         <!-- Sidebar (Desktop) & Topbar (Mobile) -->
         <aside class="bg-navy-900 text-white w-full lg:w-72 flex-shrink-0 flex flex-col shadow-xl z-20">
             <!-- Brand Header -->
             <div class="p-5 flex items-center justify-between border-b border-white/10">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-emerald-500/20 border border-emerald-400/30 rounded-xl flex items-center justify-center">
+                    <div
+                        class="w-10 h-10 bg-emerald-500/20 border border-emerald-400/30 rounded-xl flex items-center justify-center">
                         <i data-lucide="check-square" class="w-5 h-5 text-emerald-400"></i>
                     </div>
                     <div>
                         <h2 class="font-bold text-base leading-tight">نظام إدارة المهام</h2>
-                        <span id="role-badge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mt-0.5">عضو فريق</span>
+                        <span id="role-badge"
+                            class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mt-0.5">عضو
+                            فريق</span>
                     </div>
                 </div>
                 <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20">
@@ -159,28 +187,39 @@
 
             <!-- Navigation Links -->
             <nav id="sidebar-nav" class="hidden lg:flex flex-col flex-1 p-4 space-y-1.5">
-                <button onclick="switchView('dashboard')" data-view="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-navy-800 text-white">
+                <button onclick="switchView('dashboard')" data-view="dashboard"
+                    class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-navy-800 text-white">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     <span>لوحة التحكم والمهام</span>
                 </button>
-                <button onclick="switchView('leaderboard')" data-view="leaderboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+                <button onclick="switchView('leaderboard')" data-view="leaderboard"
+                    class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
                     <i data-lucide="trophy" class="w-5 h-5"></i>
                     <span>لوحة المتصدرين والأداء</span>
                 </button>
-                <button onclick="switchView('settings')" data-view="settings" class="nav-btn admin-only hidden w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+                <button onclick="switchView('notes')" data-view="notes"
+                    class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+                    <i data-lucide="message-square" class="w-5 h-5"></i>
+                    <span>الملاحظات والمناقشات</span>
+                </button>
+                <button onclick="switchView('settings')" data-view="settings"
+                    class="nav-btn admin-only hidden w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     <span>إعدادات Admin</span>
                 </button>
 
                 <div class="pt-4 mt-auto border-t border-white/10">
                     <div class="flex items-center gap-3 px-3 py-2.5 mb-2 rounded-xl bg-white/5">
-                        <div class="w-9 h-9 rounded-full bg-navy-800 border border-white/20 flex items-center justify-center font-bold text-sm" id="user-avatar">م</div>
+                        <div class="w-9 h-9 rounded-full bg-navy-800 border border-white/20 flex items-center justify-center font-bold text-sm"
+                            id="user-avatar">م</div>
                         <div class="overflow-hidden flex-1">
                             <p id="user-display-name" class="text-sm font-bold truncate">المستخدم</p>
-                            <p id="user-display-email" class="text-xs text-slate-400 truncate" dir="ltr">email@example.com</p>
+                            <p id="user-display-email" class="text-xs text-slate-400 truncate" dir="ltr">
+                                email@example.com</p>
                         </div>
                     </div>
-                    <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all">
+                    <button onclick="handleLogout()"
+                        class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                         <span>تسجيل الخروج</span>
                     </button>
@@ -190,15 +229,17 @@
 
         <!-- Main Content Area -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-            
+
             <!-- Header Bar -->
             <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <h1 id="page-title" class="text-2xl font-extrabold text-navy-900">لوحة التحكم والمهام</h1>
-                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">متابعة المهام النشطة، التسليمات، والوقت المتبقي</p>
+                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">متابعة المهام النشطة، التسليمات، والوقت
+                        المتبقي</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button onclick="openTaskModal()" class="admin-only hidden bg-navy-800 hover:bg-navy-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20 flex items-center gap-2 transition-all">
+                    <button onclick="openTaskModal()"
+                        class="admin-only hidden bg-navy-800 hover:bg-navy-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20 flex items-center gap-2 transition-all">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         <span>إضافة مهمة جديدة</span>
                     </button>
@@ -207,7 +248,8 @@
 
             <!-- Summary Stat Cards -->
             <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div
+                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1">إجمالي المهام</p>
                         <h3 id="stat-total" class="text-2xl font-extrabold text-navy-900">0</h3>
@@ -216,7 +258,8 @@
                         <i data-lucide="clipboard-list" class="w-6 h-6"></i>
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div
+                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1">المهام المكتملة</p>
                         <h3 id="stat-completed" class="text-2xl font-extrabold text-emerald-600">0</h3>
@@ -225,7 +268,8 @@
                         <i data-lucide="check-circle-2" class="w-6 h-6"></i>
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div
+                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1">متأخرة / جزاءات</p>
                         <h3 id="stat-overdue" class="text-2xl font-extrabold text-rose-600">0</h3>
@@ -234,7 +278,8 @@
                         <i data-lucide="alert-triangle" class="w-6 h-6"></i>
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div
+                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1" id="stat-points-label">صافي النقاط</p>
                         <h3 id="stat-points" class="text-2xl font-extrabold text-navy-800">0</h3>
@@ -250,15 +295,24 @@
                 <!-- Filter Bar -->
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all">الكل</button>
-                        <button onclick="setFilter('in_progress')" data-filter="in_progress" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">قيد التنفيذ</button>
-                        <button onclick="setFilter('submitted')" data-filter="submitted" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">بانتظار المراجعة</button>
-                        <button onclick="setFilter('approved')" data-filter="approved" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">مكتملة</button>
-                        <button onclick="setFilter('overdue')" data-filter="overdue" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">متأخرة - جزاء</button>
+                        <button onclick="setFilter('all')" data-filter="all"
+                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all">الكل</button>
+                        <button onclick="setFilter('in_progress')" data-filter="in_progress"
+                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">قيد
+                            التنفيذ</button>
+                        <button onclick="setFilter('submitted')" data-filter="submitted"
+                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">بانتظار
+                            المراجعة</button>
+                        <button onclick="setFilter('approved')" data-filter="approved"
+                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">مكتملة</button>
+                        <button onclick="setFilter('overdue')" data-filter="overdue"
+                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">متأخرة
+                            - جزاء</button>
                     </div>
                     <div class="relative w-full sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-2.5"></i>
-                        <input type="text" id="search-tasks" oninput="renderTasks()" placeholder="ابحث في المهام..." class="w-full pr-10 pl-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-navy-800 outline-none">
+                        <input type="text" id="search-tasks" oninput="renderTasks()" placeholder="ابحث في المهام..."
+                            class="w-full pr-10 pl-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-navy-800 outline-none">
                     </div>
                 </div>
 
@@ -268,22 +322,27 @@
                 </div>
 
                 <!-- Empty State -->
-                <div id="tasks-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                <div id="tasks-empty"
+                    class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+                    <div
+                        class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
                         <i data-lucide="inbox" class="w-8 h-8"></i>
                     </div>
                     <h3 class="text-lg font-bold text-slate-700">لا توجد مهام لعرضها حالياً</h3>
-                    <p class="text-sm text-slate-500 mt-1">يمكنك تغيير الفلتر أو إضافة مهمة جديدة إذا كنت مديراً للنظام.</p>
+                    <p class="text-sm text-slate-500 mt-1">يمكنك تغيير الفلتر أو إضافة مهمة جديدة إذا كنت مديراً للنظام.
+                    </p>
                 </div>
             </div>
 
             <!-- VIEW 2: LEADERBOARD -->
             <div id="view-leaderboard" class="view-section hidden">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div
+                        class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h3 class="text-lg font-bold text-navy-900">تقييم أعضاء الفريق ولوحة المتصدرين</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">يتم حساب صافي النقاط بجمع مكافآت المهام المكتملة وخصم الجزاءات</p>
+                            <p class="text-xs text-slate-500 mt-0.5">يتم حساب صافي النقاط بجمع مكافآت المهام المكتملة
+                                وخصم الجزاءات</p>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -306,6 +365,32 @@
                 </div>
             </div>
 
+            <!-- VIEW 2.5: SHARED NOTES & REPLIES -->
+            <div id="view-notes" class="view-section hidden space-y-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+                    <h3 class="text-base font-bold text-navy-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="pen-square" class="w-5 h-5 text-navy-800"></i>
+                        <span>إضافة ملاحظة أو رسالة عامة للجميع</span>
+                    </h3>
+                    <form onsubmit="addNote(event)" class="space-y-3">
+                        <textarea id="note-input" rows="3" required
+                            placeholder="اكتب ملاحظة، تحديثاً، أو سؤالاً ليراه جميع أعضاء الفريق ويردّوا عليه..."
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800"></textarea>
+                        <div class="flex justify-end">
+                            <button type="submit"
+                                class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20 flex items-center gap-2 transition-all">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>نشر للجميع</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="notes-container" class="space-y-4">
+                    <!-- Notes injected via JS -->
+                </div>
+            </div>
+
             <!-- VIEW 3: ADMIN SETTINGS -->
             <div id="view-settings" class="view-section hidden">
                 <div class="max-w-2xl bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-6">
@@ -314,14 +399,18 @@
                             <i data-lucide="shield" class="w-5 h-5 text-navy-800"></i>
                             <span>إعدادات صلاحيات Admin</span>
                         </h3>
-                        <p class="text-sm text-slate-500 mt-1">يمكنك تحديد البريد الإلكتروني الذي يمتلك صلاحيات Admin الكاملة لإضافة وحذف المهام وتقييم التسليمات.</p>
+                        <p class="text-sm text-slate-500 mt-1">يمكنك تحديد البريد الإلكتروني الذي يمتلك صلاحيات Admin
+                            الكاملة لإضافة وحذف المهام وتقييم التسليمات.</p>
                     </div>
 
                     <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
                         <label class="block text-sm font-bold text-slate-700 mb-2">البريد الإلكتروني لـ Admin</label>
                         <div class="flex flex-col sm:flex-row gap-3">
-                            <input type="email" id="admin-email-input" dir="ltr" class="flex-1 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-right focus:ring-2 focus:ring-navy-800 outline-none">
-                            <button onclick="saveAdminEmail()" class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all">حفظ التغيير</button>
+                            <input type="email" id="admin-email-input" dir="ltr"
+                                class="flex-1 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-right focus:ring-2 focus:ring-navy-800 outline-none">
+                            <button onclick="saveAdminEmail()"
+                                class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all">حفظ
+                                التغيير</button>
                         </div>
                     </div>
 
@@ -352,6 +441,7 @@
             currentFilter: 'all',
             tasks: [],
             members: [],
+            notes: [],
             useFirebase: false,
             appId: typeof __app_id !== 'undefined' ? __app_id : 'arabic-task-manager',
         };
@@ -360,6 +450,7 @@
         let auth = null;
         let unsubTasks = null;
         let unsubMembers = null;
+        let unsubNotes = null;
         let timerInterval = null;
 
         // Initialize App (Firebase if available, otherwise seamless In-Memory demo mode)
@@ -463,6 +554,28 @@
                     fileData: '',
                     submittedAt: null,
                     createdAt: new Date(now - 86400000).toISOString()
+                }
+            ];
+
+            // Seed demo shared notes
+            state.notes = [
+                {
+                    id: 'note-1',
+                    authorName: 'محمد سلطان (Admin)',
+                    authorEmail: state.adminEmail,
+                    isAdmin: true,
+                    text: 'مرحباً بالفريق! يرجى مراجعة المهام المحددة لهذا الأسبوع ورفع الملفات قبل انتهاء الوقت المحدد. يمكنكم طرح أي استفسار هنا.',
+                    createdAt: new Date(now - 3600000 * 2).toISOString(),
+                    replies: [
+                        {
+                            id: 'rep-1',
+                            authorName: 'أحمد علي',
+                            authorEmail: 'ahmed@team.com',
+                            isAdmin: false,
+                            text: 'تم الاطلاع، سأرفع تصميم الصفحة الرئيسية اليوم بإذن الله.',
+                            createdAt: new Date(now - 3600000).toISOString()
+                        }
+                    ]
                 }
             ];
         }
@@ -606,6 +719,7 @@
             if (!state.currentUser) return;
             if (unsubTasks) unsubTasks();
             if (unsubMembers) unsubMembers();
+            if (unsubNotes) unsubNotes();
 
             const tasksRef = collection(db, 'artifacts', state.appId, 'public', 'data', 'tasks');
             unsubTasks = onSnapshot(tasksRef, (snap) => {
@@ -618,6 +732,13 @@
                 state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderAll();
             }, (err) => console.error("Members snapshot error:", err));
+
+            const notesRef = collection(db, 'artifacts', state.appId, 'public', 'data', 'notes');
+            unsubNotes = onSnapshot(notesRef, (snap) => {
+                state.notes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                renderNotes();
+            }, (err) => console.error("Notes snapshot error:", err));
         }
 
         window.handleLogout = async () => {
@@ -651,6 +772,7 @@
             const titles = {
                 dashboard: ['لوحة التحكم والمهام', 'متابعة المهام النشطة، التسليمات، والوقت المتبقي'],
                 leaderboard: ['لوحة المتصدرين والأداء', 'تقييم أعضاء الفريق والنقاط والجزاءات'],
+                notes: ['الملاحظات والمناقشات', 'مساحة مشتركة يرى فيها الجميع الملاحظات ويمكنهم الرد والتفاعل'],
                 settings: ['إعدادات Admin', 'إدارة صلاحيات النظام والبريد الإلكتروني لـ Admin']
             };
             document.getElementById('page-title').textContent = titles[view][0];
@@ -694,6 +816,7 @@
             renderStats();
             renderTasks();
             renderLeaderboard();
+            renderNotes();
             lucide.createIcons();
         }
 
@@ -867,7 +990,7 @@
                 const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
                 const m = Math.floor((diff / (1000 * 60)) % 60);
                 const s = Math.floor((diff / 1000) % 60);
-                el.textContent = `الوقت المتبقي: ${d > 0 ? d + 'ي ' : ''}${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                el.textContent = `الوقت المتبقي: ${d > 0 ? d + 'ي ' : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
             });
         }
 
@@ -899,6 +1022,138 @@
                 </tr>`;
             }).join('');
         }
+
+        function renderNotes() {
+            const container = document.getElementById('notes-container');
+            if (!container) return;
+            const list = [...state.notes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">
+                        لا توجد ملاحظات بعد. كن أول من يكتب رسالة للجميع!
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(note => {
+                const timeStr = new Date(note.createdAt).toLocaleString('ar-EG', {
+                    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+                const canDelete = state.isAdmin || note.authorEmail?.toLowerCase() === state.currentUser?.email;
+                const replies = Array.isArray(note.replies) ? note.replies : [];
+
+                return `
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full ${note.isAdmin ? 'bg-amber-100 text-amber-700' : 'bg-navy-800/10 text-navy-800'} flex items-center justify-center font-bold text-sm">
+                                ${escapeHtml((note.authorName || '?').charAt(0).toUpperCase())}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-navy-900">${escapeHtml(note.authorName)}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${note.isAdmin ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${note.isAdmin ? 'Admin' : 'عضو'}</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400">${timeStr}</span>
+                            </div>
+                        </div>
+                        ${canDelete ? `
+                        <button onclick="deleteNote('${note.id}')" title="حذف الملاحظة" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-all">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>` : ''}
+                    </div>
+
+                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(note.text)}</p>
+
+                    <!-- Replies Section -->
+                    <div class="pt-3 border-t border-slate-100 space-y-3">
+                        ${replies.map(rep => `
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-xs text-navy-900">${escapeHtml(rep.authorName)}</span>
+                                    ${rep.isAdmin ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Admin</span>' : ''}
+                                </div>
+                                <span class="text-[10px] text-slate-400">${new Date(rep.createdAt).toLocaleString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                            <p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtml(rep.text)}</p>
+                        </div>`).join('')}
+
+                        <form onsubmit="addNoteReply(event, '${note.id}')" class="flex gap-2">
+                            <input type="text" required placeholder="اكتب رداً أو تعليقاً..." class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-navy-800">
+                            <button type="submit" class="bg-slate-800 hover:bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">رد</button>
+                        </form>
+                    </div>
+                </article>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.addNote = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('note-input');
+            const text = input.value.trim();
+            if (!text || !state.currentUser) return;
+
+            const payload = {
+                authorName: state.currentUser.name,
+                authorEmail: state.currentUser.email,
+                isAdmin: state.isAdmin,
+                text,
+                createdAt: new Date().toISOString(),
+                replies: []
+            };
+
+            if (state.useFirebase && db) {
+                await addDoc(collection(db, 'artifacts', state.appId, 'public', 'data', 'notes'), payload);
+            } else {
+                state.notes.unshift({ id: 'note-' + Date.now(), ...payload });
+                renderNotes();
+            }
+            input.value = '';
+            showToast('تم نشر الملاحظة للجميع', 'success');
+        };
+
+        window.addNoteReply = async (e, noteId) => {
+            e.preventDefault();
+            const input = e.target.querySelector('input');
+            const text = input.value.trim();
+            if (!text || !state.currentUser) return;
+
+            const note = state.notes.find(n => n.id === noteId);
+            if (!note) return;
+
+            const newReply = {
+                id: 'rep-' + Date.now(),
+                authorName: state.currentUser.name,
+                authorEmail: state.currentUser.email,
+                isAdmin: state.isAdmin,
+                text,
+                createdAt: new Date().toISOString()
+            };
+
+            const updatedReplies = [...(Array.isArray(note.replies) ? note.replies : []), newReply];
+
+            if (state.useFirebase && db) {
+                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'notes', noteId), { replies: updatedReplies });
+            } else {
+                note.replies = updatedReplies;
+                renderNotes();
+            }
+            input.value = '';
+            showToast('تمت إضافة ردك بنجاح', 'success');
+        };
+
+        window.deleteNote = async (noteId) => {
+            if (state.useFirebase && db) {
+                await deleteDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'notes', noteId));
+            } else {
+                state.notes = state.notes.filter(n => n.id !== noteId);
+                renderNotes();
+            }
+            showToast('تم حذف الملاحظة', 'success');
+        };
 
         // Open Add/Edit Task Modal
         window.openTaskModal = (taskId = null) => {
@@ -1138,7 +1393,7 @@
         }
 
         function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
         function getFileTypeLabel(type) {
@@ -1222,4 +1477,5 @@
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
+
 </html>
