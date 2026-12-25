@@ -381,7 +381,7 @@
     <!-- FIREBASE & APP LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithCustomToken, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         window.DEFAULT_ADMIN_EMAIL = "mohamad.sultan2005@gmail.com";
@@ -396,7 +396,7 @@
             members: [],
             notes: [],
             useFirebase: false,
-            appId: typeof __app_id !== 'undefined' ? __app_id : 'arabic-task-manager',
+            appId: 'arabic-task-manager',
         };
 
         let db = null;
@@ -408,54 +408,36 @@
 
         async function initApp() {
             lucide.createIcons();
-            const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
 
-            if (hasFirebaseConfig) {
-                try {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    db = getFirestore(app);
-                    auth = getAuth(app);
-                    state.useFirebase = true;
+            const firebaseConfig = {
+                apiKey: "AIzaSyAPvdi5D1_XMJF6MKEyS1qKQsDMfXlsEhk",
+                authDomain: "orca-yonetim.firebaseapp.com",
+                projectId: "orca-yonetim",
+                storageBucket: "orca-yonetim.firebasestorage.app",
+                messagingSenderId: "358575323118",
+                appId: "1:358575323118:web:c3d36b628d8c91d58880ff"
+            };
 
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    }
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                state.useFirebase = true;
 
-                    const statusEl = document.getElementById('db-status-text');
-                    if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - متصل بقاعدة البيانات السحابية بنجاح.";
+                const statusEl = document.getElementById('db-status-text');
+                if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - متصل بقاعدة البيانات السحابية Firebase بنجاح.";
 
-                    onAuthStateChanged(auth, async (user) => {
-                        if (user && !user.isAnonymous) {
-                            const email = user.email || '';
-                            if (email) {
-                                await setupUserSession(user.uid, email, user.displayName || email.split('@')[0]);
-                            }
+                onAuthStateChanged(auth, async (user) => {
+                    if (user && !user.isAnonymous) {
+                        const email = user.email || '';
+                        if (email) {
+                            await setupUserSession(user.uid, email, user.displayName || email.split('@')[0]);
                         }
-                    });
-                } catch (err) {
-                    console.warn("Firebase init fallback to local state:", err);
-                    setupFallbackMode();
-                }
-            } else {
+                    }
+                });
+            } catch (err) {
+                console.warn("Firebase init fallback to local state:", err);
                 setupFallbackMode();
-            }
-
-            const savedSession = localStorage.getItem('tm_session');
-            if (savedSession && !state.currentUser) {
-                try {
-                    const session = JSON.parse(savedSession);
-                    if (session && session.email) {
-                        const memberExists = state.useFirebase || state.members.some(m => m.email.toLowerCase() === session.email.toLowerCase());
-                        if (memberExists) {
-                            await setupUserSession(session.uid, session.email, session.name);
-                        } else {
-                            localStorage.removeItem('tm_session');
-                        }
-                    }
-                } catch (e) {
-                    localStorage.removeItem('tm_session');
-                }
             }
 
             if (timerInterval) clearInterval(timerInterval);
@@ -465,7 +447,7 @@
         function setupFallbackMode() {
             state.useFirebase = false;
             const statusEl = document.getElementById('db-status-text');
-            if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - يتم حفظ جميع المهام والأعضاء وكلمات المرور بشكل دائم.";
+            if (statusEl) statusEl.textContent = "الوضع المحلي - تعذر الاتصال بقاعدة البيانات السحابية.";
 
             const savedMembers = localStorage.getItem('tm_members');
             const savedTasks = localStorage.getItem('tm_tasks');
@@ -545,7 +527,6 @@
                     errorEl.classList.remove('hidden');
                 }
             } else {
-                // الوضع المحلي: التحقق الصارم من وجود الحساب وتطابق كلمة المرور
                 if (state.authMode === 'register') {
                     const exists = state.members.find(m => m.email.toLowerCase() === email);
                     if (exists) {
@@ -640,6 +621,7 @@
                 const me = state.members.find(m => m.email.toLowerCase() === state.currentUser?.email.toLowerCase());
                 if (me) {
                     state.isAdmin = me.role === 'admin' || me.email.toLowerCase() === state.adminEmail.toLowerCase();
+                    document.getElementById('user-display-name').textContent = me.name || state.currentUser.name;
                     document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !state.isAdmin));
                 }
                 refreshAllViews();
