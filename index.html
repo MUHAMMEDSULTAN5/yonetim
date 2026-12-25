@@ -137,12 +137,6 @@
                         <span>دخول للنظام</span>
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     </button>
-
-                    <button type="button" onclick="quickAdminLogin()"
-                        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl shadow transition-all flex items-center justify-center gap-2 text-sm">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span>دخول سريع كـ Admin (وضع التجربة)</span>
-                    </button>
                 </form>
 
                 <!-- Admin Info Box -->
@@ -639,7 +633,7 @@
                     } else if (err.code === 'auth/weak-password') {
                         msg = "كلمة المرور ضعيفة، يجب أن تكون 6 أحرف أو أرقام على الأقل.";
                     } else if (err.code === 'auth/operation-not-allowed') {
-                        msg = "تسجيل الدخول بالبريد غير مفعّل في الإعدادات حالياً. يمكنك استخدام زر (دخول سريع كمدير).";
+                        msg = "تسجيل الدخول بالبريد غير مفعّل في الإعدادات حالياً.";
                     }
                     errorEl.textContent = msg;
                     errorEl.classList.remove('hidden');
@@ -660,24 +654,6 @@
                 }
                 await setupUserSession(existing ? existing.id : 'user-' + Date.now(), email, existing ? existing.name : name);
             }
-        };
-
-        window.quickAdminLogin = async () => {
-            if (!state.members.find(m => m.email.toLowerCase() === state.adminEmail.toLowerCase())) {
-                state.members.push({
-                    id: 'admin-quick',
-                    name: 'محمد سلطان (Admin)',
-                    email: state.adminEmail,
-                    role: 'admin',
-                    completed: 0,
-                    points: 0,
-                    penalties: 0
-                });
-            }
-            if (state.tasks.length === 0) {
-                setupFallbackMode();
-            }
-            await setupUserSession('admin-quick', state.adminEmail, 'محمد سلطان (Admin)');
         };
 
         async function setupUserSession(uid, email, name) {
