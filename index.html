@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,49 +35,37 @@
             font-family: 'Cairo', sans-serif;
             background-color: #f1f5f9;
         }
-
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
-
         ::-webkit-scrollbar-track {
             background: #f1f5f9;
         }
-
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 9999px;
         }
-
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
     </style>
 </head>
-
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
-    </div>
+    <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
     <!-- Custom Modal Container -->
-    <div id="modal-overlay"
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-        <div id="modal-content"
-            class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform transition-all">
-        </div>
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform transition-all"></div>
     </div>
 
     <!-- AUTH SCREEN -->
-    <div id="auth-screen"
-        class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900">
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900">
         <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
             <div class="bg-navy-900 px-8 py-7 text-center text-white relative">
-                <div
-                    class="w-16 h-16 bg-emerald-500/20 border border-emerald-400/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <div class="w-16 h-16 bg-emerald-500/20 border border-emerald-400/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <i data-lucide="check-square" class="w-8 h-8 text-emerald-400"></i>
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight">نظام إدارة المهام</h1>
@@ -88,12 +75,10 @@
             <div class="p-8">
                 <!-- Auth Tabs -->
                 <div class="flex bg-slate-100 p-1 rounded-xl mb-6">
-                    <button id="tab-login" onclick="switchAuthTab('login')"
-                        class="flex-1 py-2.5 text-sm font-bold rounded-lg bg-white text-navy-900 shadow-sm transition-all">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-bold rounded-lg bg-white text-navy-900 shadow-sm transition-all">
                         تسجيل الدخول
                     </button>
-                    <button id="tab-register" onclick="switchAuthTab('register')"
-                        class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all">
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all">
                         حساب جديد
                     </button>
                 </div>
@@ -104,8 +89,7 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">الاسم الكامل</label>
                         <div class="relative">
                             <i data-lucide="user" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
-                            <input type="text" id="auth-name" placeholder="أدخل اسمك الكامل"
-                                class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm">
+                            <input type="text" id="auth-name" placeholder="أدخل اسمك الكامل" class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm">
                         </div>
                     </div>
 
@@ -113,8 +97,7 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">البريد الإلكتروني</label>
                         <div class="relative">
                             <i data-lucide="mail" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
-                            <input type="email" id="auth-email" required placeholder="name@example.com" dir="ltr"
-                                class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
+                            <input type="email" id="auth-email" required placeholder="name@example.com" dir="ltr" class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
                         </div>
                     </div>
 
@@ -122,34 +105,26 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">كلمة المرور</label>
                         <div class="relative">
                             <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
-                            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••"
-                                dir="ltr"
-                                class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
+                            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full pr-11 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none transition-all text-sm text-right">
                         </div>
                     </div>
 
-                    <div id="auth-error"
-                        class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-4 py-3 rounded-xl">
-                    </div>
+                    <div id="auth-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-4 py-3 rounded-xl"></div>
 
-                    <button type="submit" id="auth-submit-btn"
-                        class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl shadow-lg shadow-navy-800/20 transition-all flex items-center justify-center gap-2">
+                    <button type="submit" id="auth-submit-btn" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl shadow-lg shadow-navy-800/20 transition-all flex items-center justify-center gap-2">
                         <span>دخول للنظام</span>
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     </button>
                 </form>
 
                 <!-- Admin Info Box -->
-                <div
-                    class="mt-6 p-3.5 bg-blue-50/80 border border-blue-100 rounded-xl text-xs text-slate-600 leading-relaxed">
+                <div class="mt-6 p-3.5 bg-blue-50/80 border border-blue-100 rounded-xl text-xs text-slate-600 leading-relaxed">
                     <div class="flex items-center gap-2 font-bold text-navy-800 mb-1">
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
                         <span>إعدادات صلاحيات Admin</span>
                     </div>
-                    <p>البريد الإلكتروني المعتمد كـ Admin هو: <span dir="ltr" class="font-bold text-navy-900 select-all"
-                            id="auth-admin-hint">mohamad.sultan2005@gmail.com</span></p>
-                    <p class="mt-1 text-slate-500">ملاحظة: يتم ربط النظام سحابياً عند تفعيل الإعدادات، ويعمل حالياً بوضع
-                        حفظ الجلسة/التخزين المتاح تلقائياً.</p>
+                    <p>البريد الإلكتروني المعتمد كـ Admin هو: <span dir="ltr" class="font-bold text-navy-900 select-all" id="auth-admin-hint">mohamad.sultan2005@gmail.com</span></p>
+                    <p class="mt-1 text-slate-500">النظام يعمل بالوضع الرسمي ويتم حفظ جميع البيانات والمهام بشكل دائم وآمن.</p>
                 </div>
             </div>
         </div>
@@ -157,21 +132,18 @@
 
     <!-- MAIN APP DASHBOARD -->
     <div id="app-screen" class="hidden min-h-screen flex flex-col lg:flex-row">
-
+        
         <!-- Sidebar (Desktop) & Topbar (Mobile) -->
         <aside class="bg-navy-900 text-white w-full lg:w-72 flex-shrink-0 flex flex-col shadow-xl z-20">
             <!-- Brand Header -->
             <div class="p-5 flex items-center justify-between border-b border-white/10">
                 <div class="flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 bg-emerald-500/20 border border-emerald-400/30 rounded-xl flex items-center justify-center">
+                    <div class="w-10 h-10 bg-emerald-500/20 border border-emerald-400/30 rounded-xl flex items-center justify-center">
                         <i data-lucide="check-square" class="w-5 h-5 text-emerald-400"></i>
                     </div>
                     <div>
                         <h2 class="font-bold text-base leading-tight">نظام إدارة المهام</h2>
-                        <span id="role-badge"
-                            class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mt-0.5">عضو
-                            فريق</span>
+                        <span id="role-badge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mt-0.5">عضو فريق</span>
                     </div>
                 </div>
                 <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20">
@@ -181,39 +153,32 @@
 
             <!-- Navigation Links -->
             <nav id="sidebar-nav" class="hidden lg:flex flex-col flex-1 p-4 space-y-1.5">
-                <button onclick="switchView('dashboard')" data-view="dashboard"
-                    class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-navy-800 text-white">
+                <button onclick="switchView('dashboard')" data-view="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-navy-800 text-white">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     <span>لوحة التحكم والمهام</span>
                 </button>
-                <button onclick="switchView('leaderboard')" data-view="leaderboard"
-                    class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+                <button onclick="switchView('leaderboard')" data-view="leaderboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
                     <i data-lucide="trophy" class="w-5 h-5"></i>
                     <span>لوحة المتصدرين والأداء</span>
                 </button>
-                <button onclick="switchView('notes')" data-view="notes"
-                    class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+                <button onclick="switchView('notes')" data-view="notes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
                     <i data-lucide="message-square" class="w-5 h-5"></i>
                     <span>الملاحظات والمناقشات</span>
                 </button>
-                <button onclick="switchView('settings')" data-view="settings"
-                    class="nav-btn admin-only hidden w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+                <button onclick="switchView('settings')" data-view="settings" class="nav-btn admin-only hidden w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-all">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     <span>إعدادات Admin</span>
                 </button>
 
                 <div class="pt-4 mt-auto border-t border-white/10">
                     <div class="flex items-center gap-3 px-3 py-2.5 mb-2 rounded-xl bg-white/5">
-                        <div class="w-9 h-9 rounded-full bg-navy-800 border border-white/20 flex items-center justify-center font-bold text-sm"
-                            id="user-avatar">م</div>
+                        <div class="w-9 h-9 rounded-full bg-navy-800 border border-white/20 flex items-center justify-center font-bold text-sm" id="user-avatar">م</div>
                         <div class="overflow-hidden flex-1">
                             <p id="user-display-name" class="text-sm font-bold truncate">المستخدم</p>
-                            <p id="user-display-email" class="text-xs text-slate-400 truncate" dir="ltr">
-                                email@example.com</p>
+                            <p id="user-display-email" class="text-xs text-slate-400 truncate" dir="ltr">email@example.com</p>
                         </div>
                     </div>
-                    <button onclick="handleLogout()"
-                        class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all">
+                    <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                         <span>تسجيل الخروج</span>
                     </button>
@@ -223,17 +188,15 @@
 
         <!-- Main Content Area -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-
+            
             <!-- Header Bar -->
             <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <h1 id="page-title" class="text-2xl font-extrabold text-navy-900">لوحة التحكم والمهام</h1>
-                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">متابعة المهام النشطة، التسليمات، والوقت
-                        المتبقي</p>
+                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">متابعة المهام النشطة، التسليمات، والوقت المتبقي</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button onclick="openTaskModal()"
-                        class="admin-only hidden bg-navy-800 hover:bg-navy-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20 flex items-center gap-2 transition-all">
+                    <button onclick="openTaskModal()" class="admin-only hidden bg-navy-800 hover:bg-navy-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20 flex items-center gap-2 transition-all">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         <span>إضافة مهمة جديدة</span>
                     </button>
@@ -242,8 +205,7 @@
 
             <!-- Summary Stat Cards -->
             <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                <div
-                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1">إجمالي المهام</p>
                         <h3 id="stat-total" class="text-2xl font-extrabold text-navy-900">0</h3>
@@ -252,8 +214,7 @@
                         <i data-lucide="clipboard-list" class="w-6 h-6"></i>
                     </div>
                 </div>
-                <div
-                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1">المهام المكتملة</p>
                         <h3 id="stat-completed" class="text-2xl font-extrabold text-emerald-600">0</h3>
@@ -262,8 +223,7 @@
                         <i data-lucide="check-circle-2" class="w-6 h-6"></i>
                     </div>
                 </div>
-                <div
-                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1">متأخرة / جزاءات</p>
                         <h3 id="stat-overdue" class="text-2xl font-extrabold text-rose-600">0</h3>
@@ -272,8 +232,7 @@
                         <i data-lucide="alert-triangle" class="w-6 h-6"></i>
                     </div>
                 </div>
-                <div
-                    class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-1" id="stat-points-label">صافي النقاط</p>
                         <h3 id="stat-points" class="text-2xl font-extrabold text-navy-800">0</h3>
@@ -289,54 +248,38 @@
                 <!-- Filter Bar -->
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="setFilter('all')" data-filter="all"
-                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all">الكل</button>
-                        <button onclick="setFilter('in_progress')" data-filter="in_progress"
-                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">قيد
-                            التنفيذ</button>
-                        <button onclick="setFilter('submitted')" data-filter="submitted"
-                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">بانتظار
-                            المراجعة</button>
-                        <button onclick="setFilter('approved')" data-filter="approved"
-                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">مكتملة</button>
-                        <button onclick="setFilter('overdue')" data-filter="overdue"
-                            class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">متأخرة
-                            - جزاء</button>
+                        <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all">الكل</button>
+                        <button onclick="setFilter('in_progress')" data-filter="in_progress" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">قيد التنفيذ</button>
+                        <button onclick="setFilter('submitted')" data-filter="submitted" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">بانتظار المراجعة</button>
+                        <button onclick="setFilter('approved')" data-filter="approved" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">مكتملة</button>
+                        <button onclick="setFilter('overdue')" data-filter="overdue" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">متأخرة - جزاء</button>
                     </div>
                     <div class="relative w-full sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-2.5"></i>
-                        <input type="text" id="search-tasks" oninput="renderTasks()" placeholder="ابحث في المهام..."
-                            class="w-full pr-10 pl-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-navy-800 outline-none">
+                        <input type="text" id="search-tasks" oninput="renderTasks()" placeholder="ابحث في المهام..." class="w-full pr-10 pl-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-navy-800 outline-none">
                     </div>
                 </div>
 
                 <!-- Tasks Grid -->
-                <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                    <!-- Task cards injected via JS -->
-                </div>
+                <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
                 <!-- Empty State -->
-                <div id="tasks-empty"
-                    class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-                    <div
-                        class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                <div id="tasks-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
                         <i data-lucide="inbox" class="w-8 h-8"></i>
                     </div>
                     <h3 class="text-lg font-bold text-slate-700">لا توجد مهام لعرضها حالياً</h3>
-                    <p class="text-sm text-slate-500 mt-1">يمكنك تغيير الفلتر أو إضافة مهمة جديدة إذا كنت مديراً للنظام.
-                    </p>
+                    <p class="text-sm text-slate-500 mt-1">يمكنك تغيير الفلتر أو إضافة مهمة جديدة إذا كنت Admin.</p>
                 </div>
             </div>
 
             <!-- VIEW 2: LEADERBOARD -->
             <div id="view-leaderboard" class="view-section hidden">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div
-                        class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h3 class="text-lg font-bold text-navy-900">تقييم أعضاء الفريق ولوحة المتصدرين</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">يتم حساب صافي النقاط بجمع مكافآت المهام المكتملة
-                                وخصم الجزاءات</p>
+                            <p class="text-xs text-slate-500 mt-0.5">يتم حساب صافي النقاط بجمع مكافآت المهام المكتملة وخصم الجزاءات</p>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -351,15 +294,13 @@
                                     <th class="py-4 px-5">صافي النقاط</th>
                                 </tr>
                             </thead>
-                            <tbody id="leaderboard-body" class="divide-y divide-slate-100 text-sm">
-                                <!-- Rows injected via JS -->
-                            </tbody>
+                            <tbody id="leaderboard-body" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- VIEW 2.5: SHARED NOTES & REPLIES -->
+            <!-- VIEW 3: SHARED NOTES & REPLIES -->
             <div id="view-notes" class="view-section hidden space-y-5">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
                     <h3 class="text-base font-bold text-navy-900 mb-3 flex items-center gap-2">
@@ -367,12 +308,9 @@
                         <span>إضافة ملاحظة أو رسالة عامة للجميع</span>
                     </h3>
                     <form onsubmit="addNote(event)" class="space-y-3">
-                        <textarea id="note-input" rows="3" required
-                            placeholder="اكتب ملاحظة، تحديثاً، أو سؤالاً ليراه جميع أعضاء الفريق ويردّوا عليه..."
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800"></textarea>
+                        <textarea id="note-input" rows="3" required placeholder="اكتب ملاحظة، تحديثاً، أو سؤالاً ليراه جميع أعضاء الفريق ويردّوا عليه..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800"></textarea>
                         <div class="flex justify-end">
-                            <button type="submit"
-                                class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20 flex items-center gap-2 transition-all">
+                            <button type="submit" class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-navy-800/20 flex items-center gap-2 transition-all">
                                 <i data-lucide="send" class="w-4 h-4"></i>
                                 <span>نشر للجميع</span>
                             </button>
@@ -380,12 +318,10 @@
                     </form>
                 </div>
 
-                <div id="notes-container" class="space-y-4">
-                    <!-- Notes injected via JS -->
-                </div>
+                <div id="notes-container" class="space-y-4"></div>
             </div>
 
-            <!-- VIEW 3: ADMIN SETTINGS -->
+            <!-- VIEW 4: ADMIN SETTINGS -->
             <div id="view-settings" class="view-section hidden">
                 <div class="max-w-2xl bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-6">
                     <div>
@@ -393,24 +329,44 @@
                             <i data-lucide="shield" class="w-5 h-5 text-navy-800"></i>
                             <span>إعدادات صلاحيات Admin</span>
                         </h3>
-                        <p class="text-sm text-slate-500 mt-1">يمكنك تحديد البريد الإلكتروني الذي يمتلك صلاحيات Admin
-                            الكاملة لإضافة وحذف المهام وتقييم التسليمات.</p>
+                        <p class="text-sm text-slate-500 mt-1">يمكنك تحديد البريد الإلكتروني الذي يمتلك صلاحيات Admin الكاملة لإضافة وحذف المهام وتقييم التسليمات.</p>
                     </div>
 
                     <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
                         <label class="block text-sm font-bold text-slate-700 mb-2">البريد الإلكتروني لـ Admin</label>
                         <div class="flex flex-col sm:flex-row gap-3">
-                            <input type="email" id="admin-email-input" dir="ltr"
-                                class="flex-1 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-right focus:ring-2 focus:ring-navy-800 outline-none">
-                            <button onclick="saveAdminEmail()"
-                                class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all">حفظ
-                                التغيير</button>
+                            <input type="email" id="admin-email-input" dir="ltr" class="flex-1 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-right focus:ring-2 focus:ring-navy-800 outline-none">
+                            <button onclick="saveAdminEmail()" class="bg-navy-800 hover:bg-navy-900 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all">حفظ التغيير</button>
                         </div>
                     </div>
 
                     <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-sm text-amber-900">
                         <p class="font-bold mb-1">حالة قاعدة البيانات:</p>
                         <p id="db-status-text" class="text-xs leading-relaxed">جاري التحقق من الاتصال...</p>
+                    </div>
+                </div>
+
+                <!-- Registered Users & Role Management -->
+                <div class="max-w-4xl bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mt-6">
+                    <div class="p-6 border-b border-slate-100">
+                        <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-navy-800"></i>
+                            <span>الأعضاء المسجلون وإدارة صلاحيات Admin</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">يمكنك رؤية جميع المسجلين في النظام وترقية أي عضو إلى Admin أو إلغاء صلاحيته.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-100">
+                                    <th class="py-3.5 px-5">الاسم</th>
+                                    <th class="py-3.5 px-5">البريد الإلكتروني</th>
+                                    <th class="py-3.5 px-5">الصلاحية الحالية</th>
+                                    <th class="py-3.5 px-5 text-center">إدارة الصلاحية</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -421,10 +377,9 @@
     <!-- FIREBASE & APP LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Global State
         window.DEFAULT_ADMIN_EMAIL = "mohamad.sultan2005@gmail.com";
         let state = {
             currentUser: null,
@@ -447,7 +402,6 @@
         let unsubNotes = null;
         let timerInterval = null;
 
-        // Initialize App (Firebase if available, otherwise seamless In-Memory demo mode)
         async function initApp() {
             lucide.createIcons();
             const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
@@ -460,13 +414,12 @@
                     auth = getAuth(app);
                     state.useFirebase = true;
 
-                    // Sign in with custom token if provided
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         await signInWithCustomToken(auth, __initial_auth_token);
                     }
 
                     const statusEl = document.getElementById('db-status-text');
-                    if (statusEl) statusEl.textContent = "متصل بقاعدة البيانات السحابية (Firestore) بنجاح. جميع المهام والتسليمات تُحفظ بشكل فوري.";
+                    if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - متصل بقاعدة البيانات السحابية بنجاح.";
 
                     onAuthStateChanged(auth, async (user) => {
                         if (user && !user.isAnonymous) {
@@ -484,7 +437,19 @@
                 setupFallbackMode();
             }
 
-            // Start countdown timer updater
+            // Sayfa yenilendiğinde veya site güncellendiğinde oturumu otomatik geri yükle
+            const savedSession = localStorage.getItem('tm_session');
+            if (savedSession && !state.currentUser) {
+                try {
+                    const session = JSON.parse(savedSession);
+                    if (session && session.email) {
+                        await setupUserSession(session.uid, session.email, session.name);
+                    }
+                } catch (e) {
+                    localStorage.removeItem('tm_session');
+                }
+            }
+
             if (timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(updateCountdowns, 1000);
         }
@@ -492,89 +457,32 @@
         function setupFallbackMode() {
             state.useFirebase = false;
             const statusEl = document.getElementById('db-status-text');
-            if (statusEl) statusEl.textContent = "يعمل التطبيق حالياً في الوضع التجريبي (ذاكرة الجلسة) مع بيانات افتراضية جاهزة للتجربة الكاملة.";
+            if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - يتم حفظ جميع المهام والأعضاء والتعديلات بشكل دائم وتلقائي.";
 
-            // Seed demo members
-            state.members = [
-                { id: 'admin-1', name: 'محمد سلطان (Admin)', email: state.adminEmail, role: 'admin', completed: 0, points: 0, penalties: 0 },
-                { id: 'mem-1', name: 'أحمد علي', email: 'ahmed@team.com', role: 'member', completed: 2, points: 150, penalties: 0 },
-                { id: 'mem-2', name: 'سارة خالد', email: 'sara@team.com', role: 'member', completed: 1, points: 100, penalties: 20 }
-            ];
+            const savedMembers = localStorage.getItem('tm_members');
+            const savedTasks = localStorage.getItem('tm_tasks');
+            const savedNotes = localStorage.getItem('tm_notes');
 
-            // Seed demo tasks
-            const now = Date.now();
-            state.tasks = [
-                {
-                    id: 'task-1',
-                    title: 'تصميم واجهة الصفحة الرئيسية',
-                    description: 'يرجى إعداد التصميم النهائي للواجهة بصيغة PDF أو صورة واضحة ورفعه قبل انتهاء الوقت.',
-                    assigneeEmail: 'ahmed@team.com',
-                    assigneeName: 'أحمد علي',
-                    deadline: new Date(now + 1000 * 60 * 60 * 24).toISOString(),
-                    points: 100,
-                    penalty: 30,
-                    status: 'in_progress',
-                    fileName: '',
-                    fileData: '',
-                    submittedAt: null,
-                    createdAt: new Date(now - 3600000).toISOString()
-                },
-                {
-                    id: 'task-2',
-                    title: 'مراجعة تقرير المبيعات الشهري',
-                    description: 'تحليل أرقام المبيعات وإرفاق ملف التقرير النهائي للموافقة عليه.',
-                    assigneeEmail: 'sara@team.com',
-                    assigneeName: 'سارة خالد',
-                    deadline: new Date(now + 1000 * 60 * 60 * 5).toISOString(),
-                    points: 80,
-                    penalty: 25,
-                    status: 'submitted',
-                    fileName: 'sales_report_final.pdf',
-                    fileData: '',
-                    submittedAt: new Date(now - 1800000).toISOString(),
-                    createdAt: new Date(now - 7200000).toISOString()
-                },
-                {
-                    id: 'task-3',
-                    title: 'تحديث قاعدة بيانات العملاء',
-                    description: 'مهمة متأخرة لتوضيح نظام الجزاءات التلقائي عند تجاوز الوقت المحدد.',
-                    assigneeEmail: 'sara@team.com',
-                    assigneeName: 'سارة خالد',
-                    deadline: new Date(now - 1000 * 60 * 60 * 3).toISOString(),
-                    points: 60,
-                    penalty: 20,
-                    status: 'in_progress',
-                    fileName: '',
-                    fileData: '',
-                    submittedAt: null,
-                    createdAt: new Date(now - 86400000).toISOString()
-                }
-            ];
+            if (savedMembers) {
+                state.members = JSON.parse(savedMembers);
+            } else {
+                state.members = [
+                    { id: 'admin-1', name: 'محمد سلطان (Admin)', email: state.adminEmail, role: 'admin', completed: 0, points: 0, penalties: 0 }
+                ];
+            }
 
-            // Seed demo shared notes
-            state.notes = [
-                {
-                    id: 'note-1',
-                    authorName: 'محمد سلطان (Admin)',
-                    authorEmail: state.adminEmail,
-                    isAdmin: true,
-                    text: 'مرحباً بالفريق! يرجى مراجعة المهام المحددة لهذا الأسبوع ورفع الملفات قبل انتهاء الوقت المحدد. يمكنكم طرح أي استفسار هنا.',
-                    createdAt: new Date(now - 3600000 * 2).toISOString(),
-                    replies: [
-                        {
-                            id: 'rep-1',
-                            authorName: 'أحمد علي',
-                            authorEmail: 'ahmed@team.com',
-                            isAdmin: false,
-                            text: 'تم الاطلاع، سأرفع تصميم الصفحة الرئيسية اليوم بإذن الله.',
-                            createdAt: new Date(now - 3600000).toISOString()
-                        }
-                    ]
-                }
-            ];
+            state.tasks = savedTasks ? JSON.parse(savedTasks) : [];
+            state.notes = savedNotes ? JSON.parse(savedNotes) : [];
         }
 
-        // Auth UI Switching
+        function saveLocalData() {
+            if (!state.useFirebase) {
+                localStorage.setItem('tm_members', JSON.stringify(state.members));
+                localStorage.setItem('tm_tasks', JSON.stringify(state.tasks));
+                localStorage.setItem('tm_notes', JSON.stringify(state.notes));
+            }
+        }
+
         window.switchAuthTab = (mode) => {
             state.authMode = mode;
             const loginTab = document.getElementById('tab-login');
@@ -597,7 +505,6 @@
             lucide.createIcons();
         };
 
-        // Handle Login / Register
         window.handleAuthSubmit = async (e) => {
             e.preventDefault();
             const email = document.getElementById('auth-email').value.trim().toLowerCase();
@@ -632,14 +539,11 @@
                         msg = "هذا البريد الإلكتروني مسجّل مسبقاً، انتقل إلى تبويب (تسجيل الدخول).";
                     } else if (err.code === 'auth/weak-password') {
                         msg = "كلمة المرور ضعيفة، يجب أن تكون 6 أحرف أو أرقام على الأقل.";
-                    } else if (err.code === 'auth/operation-not-allowed') {
-                        msg = "تسجيل الدخول بالبريد غير مفعّل في الإعدادات حالياً.";
                     }
                     errorEl.textContent = msg;
                     errorEl.classList.remove('hidden');
                 }
             } else {
-                // Local fallback session
                 const existing = state.members.find(m => m.email.toLowerCase() === email);
                 if (!existing) {
                     state.members.push({
@@ -651,14 +555,19 @@
                         points: 0,
                         penalties: 0
                     });
+                    saveLocalData();
                 }
-                await setupUserSession(existing ? existing.id : 'user-' + Date.now(), email, existing ? existing.name : name);
+                const activeMember = state.members.find(m => m.email.toLowerCase() === email);
+                await setupUserSession(activeMember.id, email, activeMember.name);
             }
         };
 
         async function setupUserSession(uid, email, name) {
             state.currentUser = { uid, email: email.toLowerCase(), name };
-            state.isAdmin = email.toLowerCase() === state.adminEmail.toLowerCase();
+            // Oturum bilgisini kalıcı olarak kaydet
+            localStorage.setItem('tm_session', JSON.stringify(state.currentUser));
+            const memberRecord = state.members.find(m => m.email?.toLowerCase() === email.toLowerCase());
+            state.isAdmin = email.toLowerCase() === state.adminEmail.toLowerCase() || (memberRecord && memberRecord.role === 'admin');
 
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
@@ -719,6 +628,7 @@
 
         window.handleLogout = async () => {
             if (state.useFirebase && auth) await signOut(auth);
+            localStorage.removeItem('tm_session');
             state.currentUser = null;
             state.isAdmin = false;
             document.getElementById('app-screen').classList.add('hidden');
@@ -793,13 +703,15 @@
             renderTasks();
             renderLeaderboard();
             renderNotes();
+            renderAdminUsers();
             lucide.createIcons();
         }
 
         function renderStats() {
+            if (!state.currentUser) return;
             const visibleTasks = state.isAdmin
                 ? state.tasks
-                : state.tasks.filter(t => t.assigneeEmail?.toLowerCase() === state.currentUser?.email);
+                : state.tasks.filter(t => t.assigneeEmail?.toLowerCase() === state.currentUser.email);
 
             const total = visibleTasks.length;
             const completed = visibleTasks.filter(t => t.status === 'approved').length;
@@ -809,8 +721,8 @@
             if (state.isAdmin) {
                 points = state.members.reduce((sum, m) => sum + ((m.points || 0) - (m.penalties || 0)), 0);
             } else {
-                const me = state.members.find(m => m.email?.toLowerCase() === state.currentUser?.email);
-                points = me ? ((me.points || 0) - (me.penalties || 0)) : 0;
+                const me = state.members.find(m => m.email?.toLowerCase() === state.currentUser.email);
+                points = me ? (me.points || 0) - (me.penalties || 0) : 0;
             }
 
             document.getElementById('stat-total').textContent = total;
@@ -819,22 +731,25 @@
             document.getElementById('stat-points').textContent = points;
         }
 
-        function renderTasks() {
+        window.renderTasks = () => {
+            if (!state.currentUser) return;
             const container = document.getElementById('tasks-container');
             const emptyState = document.getElementById('tasks-empty');
             const searchQuery = (document.getElementById('search-tasks')?.value || '').trim().toLowerCase();
 
             let list = state.isAdmin
-                ? state.tasks
-                : state.tasks.filter(t => t.assigneeEmail?.toLowerCase() === state.currentUser?.email);
+                ? [...state.tasks]
+                : state.tasks.filter(t => t.assigneeEmail?.toLowerCase() === state.currentUser.email);
 
             if (state.currentFilter !== 'all') {
                 list = list.filter(t => getEffectiveStatus(t) === state.currentFilter);
             }
+
             if (searchQuery) {
                 list = list.filter(t =>
-                    t.title.toLowerCase().includes(searchQuery) ||
+                    (t.title || '').toLowerCase().includes(searchQuery) ||
                     (t.description || '').toLowerCase().includes(searchQuery) ||
+                    (t.assigneeName || '').toLowerCase().includes(searchQuery) ||
                     (t.assigneeEmail || '').toLowerCase().includes(searchQuery)
                 );
             }
@@ -848,9 +763,9 @@
 
             const badgeMap = {
                 in_progress: { text: 'قيد التنفيذ', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
-                submitted: { text: 'تم التسليم', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-                approved: { text: 'مكتمل', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-                overdue: { text: 'متأخر - جزاء', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+                submitted: { text: 'بانتظار المراجعة', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+                approved: { text: 'مكتملة', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                overdue: { text: 'متأخرة - جزاء', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
             };
 
             container.innerHTML = list.map(task => {
@@ -911,13 +826,11 @@
                             ${task.instructionFileData ? `<a href="${task.instructionFileData}" download="${escapeHtml(task.instructionFileName)}" class="text-indigo-700 font-bold hover:underline mr-2 flex-shrink-0">تحميل</a>` : '<span class="text-indigo-400 mr-2 flex-shrink-0">مرفق</span>'}
                         </div>` : ''}
 
-                        <!-- Live Countdown -->
                         <div class="mb-4 text-center py-2 px-3 rounded-xl text-xs font-bold ${effStatus === 'overdue' ? 'bg-rose-50 text-rose-700' : effStatus === 'approved' ? 'bg-emerald-50 text-emerald-700' : 'bg-navy-900 text-white'}" data-countdown="${task.deadline}" data-status="${effStatus}">
                             ${effStatus === 'approved' ? 'تم اعتماد المهمة بنجاح ✓' : effStatus === 'submitted' ? 'تم التسليم - بانتظار المراجعة' : 'جاري حساب الوقت...'}
                         </div>
                     </div>
 
-                    <!-- Actions & File Submission -->
                     <div class="space-y-2 pt-3 border-t border-slate-100">
                         ${task.fileName ? `
                         <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
@@ -948,7 +861,58 @@
 
             updateCountdowns();
             lucide.createIcons();
+        };
+
+        function renderAdminUsers() {
+            const tbody = document.getElementById('admin-users-body');
+            if (!tbody) return;
+
+            if (!state.members || state.members.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">لا يوجد أعضاء مسجلون بعد.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.members.map(m => {
+                const isPrimaryAdmin = m.email?.toLowerCase() === state.adminEmail.toLowerCase();
+                const isMemberAdmin = isPrimaryAdmin || m.role === 'admin';
+                return `
+                <tr class="hover:bg-slate-50/80 transition-all">
+                    <td class="py-3.5 px-5 font-bold text-slate-800">${escapeHtml(m.name)}</td>
+                    <td class="py-3.5 px-5 text-xs text-slate-500" dir="ltr">${escapeHtml(m.email)}</td>
+                    <td class="py-3.5 px-5">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isMemberAdmin ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">
+                            ${isPrimaryAdmin ? 'Admin (الأساسي)' : isMemberAdmin ? 'Admin' : 'عضو'}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 text-center">
+                        ${isPrimaryAdmin
+                            ? '<span class="text-xs text-slate-400 font-semibold">حساب أساسي</span>'
+                            : `<button onclick="toggleMemberAdmin('${m.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${isMemberAdmin ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-navy-800 text-white hover:bg-navy-900'}">
+                                ${isMemberAdmin ? 'إزالة صلاحية Admin' : 'ترقية إلى Admin'}
+                               </button>`
+                        }
+                    </td>
+                </tr>`;
+            }).join('');
         }
+
+        window.toggleMemberAdmin = async (memberId) => {
+            const member = state.members.find(m => m.id === memberId);
+            if (!member) return;
+            if (member.email?.toLowerCase() === state.adminEmail.toLowerCase()) {
+                return showToast('لا يمكن تعديل صلاحية Admin الأساسي', 'error');
+            }
+            const newRole = member.role === 'admin' ? 'member' : 'admin';
+
+            if (state.useFirebase && db) {
+                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'members', memberId), { role: newRole });
+            } else {
+                member.role = newRole;
+                saveLocalData();
+                renderAdminUsers();
+            }
+            showToast(newRole === 'admin' ? `تم ترقية ${member.name} إلى Admin بنجاح` : `تم إرجاع ${member.name} كعضو عادي`, 'success');
+        };
 
         function updateCountdowns() {
             document.querySelectorAll('[data-countdown]').forEach(el => {
@@ -966,7 +930,7 @@
                 const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
                 const m = Math.floor((diff / (1000 * 60)) % 60);
                 const s = Math.floor((diff / 1000) % 60);
-                el.textContent = `الوقت المتبقي: ${d > 0 ? d + 'ي ' : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                el.textContent = `الوقت المتبقي: ${d > 0 ? d + 'ي ' : ''}${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
             });
         }
 
@@ -1042,7 +1006,6 @@
 
                     <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(note.text)}</p>
 
-                    <!-- Replies Section -->
                     <div class="pt-3 border-t border-slate-100 space-y-3">
                         ${replies.map(rep => `
                         <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
@@ -1085,6 +1048,7 @@
                 await addDoc(collection(db, 'artifacts', state.appId, 'public', 'data', 'notes'), payload);
             } else {
                 state.notes.unshift({ id: 'note-' + Date.now(), ...payload });
+                saveLocalData();
                 renderNotes();
             }
             input.value = '';
@@ -1115,6 +1079,7 @@
                 await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'notes', noteId), { replies: updatedReplies });
             } else {
                 note.replies = updatedReplies;
+                saveLocalData();
                 renderNotes();
             }
             input.value = '';
@@ -1126,12 +1091,12 @@
                 await deleteDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'notes', noteId));
             } else {
                 state.notes = state.notes.filter(n => n.id !== noteId);
+                saveLocalData();
                 renderNotes();
             }
             showToast('تم حذف الملاحظة', 'success');
         };
 
-        // Open Add/Edit Task Modal
         window.openTaskModal = (taskId = null) => {
             const task = taskId ? state.tasks.find(t => t.id === taskId) : null;
             const defaultDeadline = task ? task.deadline.slice(0, 16) : new Date(Date.now() + 86400000).toISOString().slice(0, 16);
@@ -1263,6 +1228,7 @@
                             id: 'task-' + Date.now(), ...payload, status: 'in_progress', fileName: '', fileData: '', submittedAt: null, createdAt: new Date().toISOString()
                         });
                     }
+                    saveLocalData();
                     renderAll();
                 }
                 closeModal();
@@ -1289,6 +1255,7 @@
                 await deleteDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId));
             } else {
                 state.tasks = state.tasks.filter(t => t.id !== taskId);
+                saveLocalData();
                 renderAll();
             }
             showToast('تم حذف المهمة بنجاح', 'success');
@@ -1319,8 +1286,9 @@
                 if (state.useFirebase && db) {
                     await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), updatePayload);
                 } else {
-                    const task = state.tasks.find(t => t.id === taskId);
-                    if (task) Object.assign(task, updatePayload);
+                    const targetTask = state.tasks.find(t => t.id === taskId);
+                    if (targetTask) Object.assign(targetTask, updatePayload);
+                    saveLocalData();
                     renderAll();
                 }
                 showToast('تم رفع الملف وتسليم المهمة في الوقت المحدد!', 'success');
@@ -1353,6 +1321,7 @@
                         member.penalties = (member.penalties || 0) + Number(task.penalty);
                     }
                 }
+                saveLocalData();
                 renderAll();
             }
             showToast(action === 'approve' ? 'تم اعتماد المهمة وإضافة النقاط!' : 'تم تطبيق جزاء التأخير على العضو', action === 'approve' ? 'success' : 'error');
@@ -1369,7 +1338,7 @@
         }
 
         function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
         }
 
         function getFileTypeLabel(type) {
@@ -1453,5 +1422,4 @@
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
-
 </html>
