@@ -405,6 +405,7 @@
         let unsubMembers = null;
         let unsubNotes = null;
         let timerInterval = null;
+        let isRegistering = false;
 
         async function initApp() {
             lucide.createIcons();
@@ -428,6 +429,7 @@
                 if (statusEl) statusEl.textContent = "الوضع الرسمي مُفعّل - متصل بقاعدة البيانات السحابية Firebase بنجاح.";
 
                 onAuthStateChanged(auth, async (user) => {
+                    if (isRegistering) return;
                     if (user && !user.isAnonymous) {
                         const email = user.email || '';
                         if (email) {
@@ -512,9 +514,11 @@
                 try {
                     let cred;
                     if (state.authMode === 'register') {
+                        isRegistering = true;
                         cred = await createUserWithEmailAndPassword(auth, email, password);
                         const memberRef = doc(db, 'artifacts', state.appId, 'public', 'data', 'members', cred.user.uid);
                         const isMainAdmin = email === state.adminEmail.toLowerCase();
+                        
                         await setDoc(memberRef, {
                             name,
                             email,
@@ -525,11 +529,21 @@
                             penalties: 0,
                             createdAt: Date.now()
                         });
+
+                        isRegistering = false;
+
+                        if (!isMainAdmin) {
+                            await signOut(auth);
+                            errorEl.textContent = "تم استلام طلبك بنجاح! حسابك بانتظار موافقة Admin للدخول إلى النظام.";
+                            errorEl.classList.remove('hidden');
+                            return;
+                        }
                     } else {
                         cred = await signInWithEmailAndPassword(auth, email, password);
                     }
                     await setupUserSession(cred.user.uid, email, name);
                 } catch (err) {
+                    isRegistering = false;
                     let msg = "تعذر تسجيل الدخول: تأكد من صحة البريد الإلكتروني وكلمة المرور.";
                     if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
                         msg = "البريد الإلكتروني غير مسجل أو كلمة المرور غير صحيحة. يرجى إنشاء حساب جديد أولاً.";
@@ -1338,4 +1352,3 @@
     </script>
 </body>
 </html>
-
