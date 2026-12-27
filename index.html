@@ -124,7 +124,7 @@
                         <span>إعدادات صلاحيات Admin</span>
                     </div>
                     <p>البريد الإلكتروني المعتمد كـ Admin هو: <span dir="ltr" class="font-bold text-navy-900 select-all" id="auth-admin-hint">mohamad.sultan2005@gmail.com</span></p>
-                    <p class="mt-1 text-slate-500">يرجى إنشاء حساب جديد أولاً بكلمة مرور خاصة بك لتتمكن من تسجيل الدخول.</p>
+                    <p class="mt-1 text-slate-500">الحسابات الجديدة تتطلب موافقة Admin قبل الدخول إلى النظام.</p>
                 </div>
             </div>
         </div>
@@ -355,9 +355,9 @@
                     <div class="p-6 border-b border-slate-100">
                         <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
                             <i data-lucide="users" class="w-5 h-5 text-navy-800"></i>
-                            <span>الأعضاء المسجلون وإدارة صلاحيات Admin</span>
+                            <span>الأعضاء المسجلون وطلبات الانضمام</span>
                         </h3>
-                        <p class="text-xs text-slate-500 mt-1">يمكنك رؤية جميع المسجلين في النظام وترقية أي عضو إلى Admin أو إلغاء صلاحيته.</p>
+                        <p class="text-xs text-slate-500 mt-1">تظهر طلبات الانضمام الجديدة في الأعلى للموافقة أو الرفض، كما يمكنك ترقية الأعضاء أو حظرهم.</p>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-right border-collapse">
@@ -365,8 +365,8 @@
                                 <tr class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-100">
                                     <th class="py-3.5 px-5">الاسم</th>
                                     <th class="py-3.5 px-5">البريد الإلكتروني</th>
-                                    <th class="py-3.5 px-5">الصلاحية الحالية</th>
-                                    <th class="py-3.5 px-5 text-center">إدارة الصلاحية</th>
+                                    <th class="py-3.5 px-5">الحالة / الصلاحية</th>
+                                    <th class="py-3.5 px-5 text-center">إدارة الطلب والصلاحية</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-users-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -382,7 +382,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         window.DEFAULT_ADMIN_EMAIL = "mohamad.sultan2005@gmail.com";
         let state = {
@@ -466,6 +466,18 @@
             }
         }
 
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                if (file.size > 700 * 1024) {
+                    return reject(new Error("حجم الملف أكبر من 700KB. يرجى رفع ملف أصغر أو وضع رابط Google Drive."));
+                }
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, data: reader.result });
+                reader.onerror = () => reject(new Error("فشل قراءة الملف."));
+                reader.readAsDataURL(file);
+            });
+        }
+
         window.switchAuthTab = (mode) => {
             state.authMode = mode;
             const loginTab = document.getElementById('tab-login');
@@ -502,13 +514,16 @@
                     if (state.authMode === 'register') {
                         cred = await createUserWithEmailAndPassword(auth, email, password);
                         const memberRef = doc(db, 'artifacts', state.appId, 'public', 'data', 'members', cred.user.uid);
+                        const isMainAdmin = email === state.adminEmail.toLowerCase();
                         await setDoc(memberRef, {
                             name,
                             email,
-                            role: email === state.adminEmail.toLowerCase() ? 'admin' : 'member',
+                            role: isMainAdmin ? 'admin' : 'member',
+                            status: isMainAdmin ? 'approved' : 'pending',
                             completed: 0,
                             points: 0,
-                            penalties: 0
+                            penalties: 0,
+                            createdAt: Date.now()
                         });
                     } else {
                         cred = await signInWithEmailAndPassword(auth, email, password);
@@ -539,20 +554,22 @@
                         errorEl.classList.remove('hidden');
                         return;
                     }
+                    const isMainAdmin = email === state.adminEmail.toLowerCase();
                     const newMember = {
                         id: 'user-' + Date.now(),
                         name,
                         email,
                         password,
-                        role: email === state.adminEmail.toLowerCase() ? 'admin' : 'member',
+                        role: isMainAdmin ? 'admin' : 'member',
+                        status: isMainAdmin ? 'approved' : 'pending',
                         completed: 0,
                         points: 0,
-                        penalties: 0
+                        penalties: 0,
+                        createdAt: Date.now()
                     };
                     state.members.push(newMember);
                     saveLocalData();
                     await setupUserSession(newMember.id, newMember.email, newMember.name);
-                    showToast("تم إنشاء الحساب بنجاح", "success");
                 } else {
                     const member = state.members.find(m => m.email.toLowerCase() === email);
                     if (!member) {
@@ -572,8 +589,38 @@
 
         async function setupUserSession(uid, email, name) {
             const cleanEmail = email.toLowerCase();
-            let existingMember = state.members.find(m => m.email.toLowerCase() === cleanEmail);
             const isAdminEmail = cleanEmail === state.adminEmail.toLowerCase();
+            let existingMember = state.members.find(m => m.email.toLowerCase() === cleanEmail);
+
+            if (state.useFirebase && db && !existingMember && !isAdminEmail) {
+                try {
+                    const snap = await getDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'members', uid));
+                    if (snap.exists()) existingMember = snap.data();
+                } catch (e) {
+                    console.warn("Could not fetch member status:", e);
+                }
+            }
+
+            if (!isAdminEmail && existingMember && existingMember.status === 'pending') {
+                if (state.useFirebase && auth) await signOut(auth);
+                const errorEl = document.getElementById('auth-error');
+                if (errorEl) {
+                    errorEl.textContent = "تم استلام طلبك بنجاح! حسابك بانتظار موافقة Admin للدخول إلى النظام.";
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (!isAdminEmail && existingMember && existingMember.status === 'rejected') {
+                if (state.useFirebase && auth) await signOut(auth);
+                const errorEl = document.getElementById('auth-error');
+                if (errorEl) {
+                    errorEl.textContent = "عذراً، تم رفض طلب انضمامك أو حظر حسابك من قبل Admin.";
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
             const isAdminRole = existingMember ? existingMember.role === 'admin' : isAdminEmail;
 
             state.currentUser = { uid, email: cleanEmail, name: existingMember?.name || name };
@@ -620,6 +667,10 @@
                 state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 const me = state.members.find(m => m.email.toLowerCase() === state.currentUser?.email.toLowerCase());
                 if (me) {
+                    if (me.status === 'rejected' && me.email.toLowerCase() !== state.adminEmail.toLowerCase()) {
+                        handleLogout();
+                        return;
+                    }
                     state.isAdmin = me.role === 'admin' || me.email.toLowerCase() === state.adminEmail.toLowerCase();
                     document.getElementById('user-display-name').textContent = me.name || state.currentUser.name;
                     document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !state.isAdmin));
@@ -759,7 +810,7 @@
                 dashboard: ['لوحة التحكم والمهام', 'متابعة المهام النشطة، التسليمات، والوقت المتبقي'],
                 leaderboard: ['لوحة المتصدرين والأداء', 'تقييم أعضاء الفريق والنقاط الصافية'],
                 notes: ['الملاحظات والمناقشات', 'مساحة مشتركة للتواصل والردود بين أعضاء الفريق'],
-                settings: ['إعدادات Admin', 'إدارة صلاحيات النظام والأعضاء المسجلين']
+                settings: ['إعدادات Admin', 'إدارة صلاحيات النظام وطلبات انضمام الأعضاء']
             };
             document.getElementById('page-title').textContent = titles[viewName][0];
             document.getElementById('page-subtitle').textContent = titles[viewName][1];
@@ -866,7 +917,9 @@
                                 <span>المكلف: <strong class="text-slate-700">${task.assigneeName || 'الجميع'}</strong></span>
                                 <span class="countdown-timer font-bold ${overdue ? 'text-rose-600' : 'text-navy-800'}" data-deadline="${task.deadline || ''}" data-status="${task.status}">--</span>
                             </div>
-                            ${task.submissionFile ? `<p class="mt-2 text-xs text-emerald-700 font-semibold">تم تسليم: ${task.submissionFile}</p>` : ''}
+                            ${task.adminFileName && task.adminFileData ? `<a href="${task.adminFileData}" download="${task.adminFileName}" class="mt-2 inline-flex items-center gap-1 text-xs text-navy-800 font-bold underline">📎 مرفق المهمة: ${task.adminFileName}</a><br>` : ''}
+                            ${task.adminLink ? `<a href="${task.adminLink}" target="_blank" class="mt-1 inline-flex items-center gap-1 text-xs text-blue-600 font-semibold underline">🔗 رابط توضيحي</a><br>` : ''}
+                            ${task.submissionFile ? (task.submissionData ? `<a href="${task.submissionData}" download="${task.submissionFile}" class="mt-2 inline-flex items-center gap-1 text-xs text-emerald-700 font-bold underline">✅ تحميل التسليم: ${task.submissionFile}</a>` : `<p class="mt-2 text-xs text-emerald-700 font-semibold">✅ تم تسليم: ${task.submissionFile}</p>`) : ''}
                         </div>
                         <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
                             ${task.status !== 'approved' && !state.isAdmin ? `
@@ -910,7 +963,8 @@
 
         function renderLeaderboard() {
             const tbody = document.getElementById('leaderboard-body');
-            const sorted = [...state.members].sort((a, b) => ((b.points || 0) - (b.penalties || 0)) - ((a.points || 0) - (a.penalties || 0)));
+            const activeMembers = state.members.filter(m => m.status !== 'pending' && m.status !== 'rejected');
+            const sorted = [...activeMembers].sort((a, b) => ((b.points || 0) - (b.penalties || 0)) - ((a.points || 0) - (a.penalties || 0)));
             tbody.innerHTML = sorted.map((m, idx) => {
                 const net = (m.points || 0) - (m.penalties || 0);
                 return `
@@ -971,7 +1025,8 @@
         };
 
         window.openTaskModal = () => {
-            const memberOptions = state.members.map(m => `<option value="${m.email}">${m.name}</option>`).join('');
+            const approvedMembers = state.members.filter(m => m.status !== 'pending' && m.status !== 'rejected');
+            const memberOptions = approvedMembers.map(m => `<option value="${m.email}">${m.name}</option>`).join('');
             openModal(`
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
@@ -1014,6 +1069,12 @@
                                 <input type="text" id="t-filetype" placeholder="مثال: PDF" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
                             </div>
                         </div>
+                        <!-- Admin File Upload -->
+                        <div class="p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2">
+                            <label class="block text-xs font-bold text-slate-700">ملف توضيحي أو مرفق (اختياري - الحد الأقصى 700KB)</label>
+                            <input type="file" id="t-admin-file" class="w-full text-xs text-slate-500 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-800 file:text-white hover:file:bg-navy-900">
+                            <input type="text" id="t-admin-link" placeholder="أو رابط خارجي (Drive / URL)" dir="ltr" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-right outline-none">
+                        </div>
                         <button type="submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 rounded-xl transition-all">حفظ المهمة</button>
                     </form>
                 </div>
@@ -1024,6 +1085,19 @@
             e.preventDefault();
             const assigneeEmail = document.getElementById('t-assignee').value;
             const assignee = state.members.find(m => m.email === assigneeEmail);
+            const fileInput = document.getElementById('t-admin-file');
+            const adminLink = document.getElementById('t-admin-link').value.trim();
+
+            let adminFile = null;
+            if (fileInput && fileInput.files.length > 0) {
+                try {
+                    adminFile = await readFileAsBase64(fileInput.files[0]);
+                } catch (err) {
+                    showToast(err.message, "error");
+                    return;
+                }
+            }
+
             const taskObj = {
                 title: document.getElementById('t-title').value.trim(),
                 description: document.getElementById('t-desc').value.trim(),
@@ -1033,6 +1107,9 @@
                 points: Number(document.getElementById('t-points').value) || 10,
                 penalty: Number(document.getElementById('t-penalty').value) || 5,
                 fileType: document.getElementById('t-filetype').value.trim(),
+                adminFileName: adminFile ? adminFile.name : '',
+                adminFileData: adminFile ? adminFile.data : '',
+                adminLink: adminLink,
                 status: 'in_progress',
                 createdAt: Date.now()
             };
@@ -1056,9 +1133,13 @@
                         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
                     <form onsubmit="submitTask(event, '${taskId}')" class="space-y-4">
+                        <div class="p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2">
+                            <label class="block text-xs font-bold text-slate-700">رفع ملف من جهازك (الحد الأقصى 700KB)</label>
+                            <input type="file" id="submit-file-input" class="w-full text-xs text-slate-500 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700">
+                        </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">ارفق ملف أو رابط التسليم</label>
-                            <input type="text" id="submit-file-name" required placeholder="مثال: report.pdf أو رابط Drive" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy-800">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">أو رابط التسليم (Drive / GitHub)</label>
+                            <input type="text" id="submit-file-name" placeholder="https://drive.google.com/..." dir="ltr" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-right outline-none focus:ring-2 focus:ring-navy-800">
                         </div>
                         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-all">إرسال للمراجعة</button>
                     </form>
@@ -1068,19 +1149,37 @@
 
         window.submitTask = async (e, taskId) => {
             e.preventDefault();
-            const submissionFile = document.getElementById('submit-file-name').value.trim();
+            const fileInput = document.getElementById('submit-file-input');
+            const linkText = document.getElementById('submit-file-name').value.trim();
+
+            let submittedFile = null;
+            if (fileInput && fileInput.files.length > 0) {
+                try {
+                    submittedFile = await readFileAsBase64(fileInput.files[0]);
+                } catch (err) {
+                    showToast(err.message, "error");
+                    return;
+                }
+            }
+
+            if (!submittedFile && !linkText) {
+                showToast("يرجى رفع ملف أو إدخال رابط التسليم.", "error");
+                return;
+            }
+
+            const updateData = {
+                status: 'submitted',
+                submissionFile: submittedFile ? submittedFile.name : linkText,
+                submissionData: submittedFile ? submittedFile.data : '',
+                submittedBy: state.currentUser.email
+            };
+
             if (state.useFirebase && db) {
-                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), {
-                    status: 'submitted',
-                    submissionFile,
-                    submittedBy: state.currentUser.email
-                });
+                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'tasks', taskId), updateData);
             } else {
                 const task = state.tasks.find(t => t.id === taskId);
                 if (task) {
-                    task.status = 'submitted';
-                    task.submissionFile = submissionFile;
-                    task.submittedBy = state.currentUser.email;
+                    Object.assign(task, updateData);
                     saveLocalData();
                     refreshAllViews();
                 }
@@ -1130,27 +1229,62 @@
         function renderAdminUsers() {
             const tbody = document.getElementById('admin-users-body');
             if (!tbody) return;
-            tbody.innerHTML = state.members.map(m => {
+
+            const sorted = [...state.members].sort((a, b) => {
+                if (a.status === 'pending' && b.status !== 'pending') return -1;
+                if (b.status === 'pending' && a.status !== 'pending') return 1;
+                return 0;
+            });
+
+            tbody.innerHTML = sorted.map(m => {
                 const isAdm = m.role === 'admin' || m.email.toLowerCase() === state.adminEmail.toLowerCase();
+                const isMain = m.email.toLowerCase() === state.adminEmail.toLowerCase();
+                const status = isMain ? 'approved' : (m.status || 'approved');
+
+                const statusBadge = status === 'pending'
+                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">بانتظار الموافقة</span>'
+                    : status === 'rejected'
+                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">مرفوض / محظور</span>'
+                    : `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${isAdm ? 'bg-blue-100 text-navy-800' : 'bg-emerald-100 text-emerald-700'}">${isAdm ? 'Admin' : 'مُعتمد'}</span>`;
+
                 return `
-                    <tr class="hover:bg-slate-50">
+                    <tr class="hover:bg-slate-50 ${status === 'pending' ? 'bg-amber-50/40' : ''}">
                         <td class="py-3.5 px-5 font-bold text-slate-800">${m.name}</td>
                         <td class="py-3.5 px-5 text-slate-500" dir="ltr">${m.email}</td>
-                        <td class="py-3.5 px-5">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isAdm ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
-                                ${isAdm ? 'Admin' : 'عضو'}
-                            </span>
-                        </td>
-                        <td class="py-3.5 px-5 text-center">
-                            ${m.email.toLowerCase() === state.adminEmail.toLowerCase()
+                        <td class="py-3.5 px-5">${statusBadge}</td>
+                        <td class="py-3.5 px-5 text-center space-x-1 space-x-reverse">
+                            ${isMain
                                 ? '<span class="text-xs text-slate-400">Admin رئيسي</span>'
-                                : `<button onclick="toggleMemberRole('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${isAdm ? 'bg-rose-50 text-rose-600' : 'bg-navy-800 text-white'}">${isAdm ? 'إلغاء Admin' : 'ترقية إلى Admin'}</button>`
+                                : status === 'pending'
+                                ? `
+                                    <button onclick="setMemberStatus('${m.id}', 'approved')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">موافقة</button>
+                                    <button onclick="setMemberStatus('${m.id}', 'rejected')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">رفض</button>
+                                `
+                                : `
+                                    <button onclick="toggleMemberRole('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${isAdm ? 'bg-rose-50 text-rose-600' : 'bg-navy-800 text-white'}">${isAdm ? 'إلغاء Admin' : 'ترقية إلى Admin'}</button>
+                                    ${status === 'rejected'
+                                        ? `<button onclick="setMemberStatus('${m.id}', 'approved')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">إعادة قبول</button>`
+                                        : `<button onclick="setMemberStatus('${m.id}', 'rejected')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-700">حظر</button>`
+                                    }
+                                `
                             }
                         </td>
                     </tr>
                 `;
             }).join('');
         }
+
+        window.setMemberStatus = async (memberId, newStatus) => {
+            if (state.useFirebase && db) {
+                await updateDoc(doc(db, 'artifacts', state.appId, 'public', 'data', 'members', memberId), { status: newStatus });
+            } else {
+                const member = state.members.find(m => m.id === memberId);
+                if (member) member.status = newStatus;
+                saveLocalData();
+                renderAdminUsers();
+            }
+            showToast(newStatus === 'approved' ? "تمت الموافقة على العضو بنجاح" : "تم رفض/حظر العضو", newStatus === 'approved' ? "success" : "info");
+        };
 
         window.toggleMemberRole = async (memberId) => {
             const member = state.members.find(m => m.id === memberId);
@@ -1204,3 +1338,4 @@
     </script>
 </body>
 </html>
+
