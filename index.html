@@ -936,7 +936,7 @@
                             ${task.submissionFile ? (task.submissionData ? `<a href="${task.submissionData}" download="${task.submissionFile}" class="mt-2 inline-flex items-center gap-1 text-xs text-emerald-700 font-bold underline">✅ تحميل التسليم: ${task.submissionFile}</a>` : `<p class="mt-2 text-xs text-emerald-700 font-semibold">✅ تم تسليم: ${task.submissionFile}</p>`) : ''}
                         </div>
                         <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
-                            ${task.status !== 'approved' && !state.isAdmin ? `
+                            ${task.status !== 'approved' && (!state.isAdmin || task.assigneeEmail?.toLowerCase() === state.currentUser?.email.toLowerCase()) ? `
                                 <button onclick="openSubmitModal('${task.id}')" class="flex-1 bg-navy-800 hover:bg-navy-900 text-white py-2 rounded-xl text-xs font-bold transition-all">تسليم المهمة</button>
                             ` : ''}
                             ${state.isAdmin && task.status === 'submitted' ? `
